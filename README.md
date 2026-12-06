@@ -1,8 +1,11 @@
 # Tennis Group
 
-App quản lý hội tennis phong trào (12–16 thành viên cố định + vãng lai), một file `index.html` chạy dưới dạng **artifact dùng chung trên claude.ai**: mọi thành viên mở cùng một link, dữ liệu lưu chung và cập nhật tức thì.
+App quản lý hội tennis phong trào (12–16 thành viên cố định + vãng lai). Một file `index.html` chạy được ở hai nơi. Mọi thành viên mở cùng một link, dữ liệu lưu chung và cập nhật tức thì.
 
-- App đang chạy: https://claude.ai/artifact/JLfzTMwLiYeUKD29tFydHz
+- **Bản web/điện thoại** (cài lên màn hình chính được, dữ liệu trên Firebase): https://cozyline.github.io/Talk-with-Da-Bao/tennis/. Cách bật: [HUONG-DAN-FIREBASE.md](HUONG-DAN-FIREBASE.md).
+- **Bản claude.ai** (artifact): https://claude.ai/artifact/JLfzTMwLiYeUKD29tFydHz
+
+App tự nhận biết đang chạy ở đâu: có `window.claude` thì dùng db của artifact, không có thì đọc `firebase-config.js` và dùng Firestore. Cả hai có cùng kiểu API (`collection().onSnapshot`, `doc().set/delete`).
 - Giao diện tiếng Việt, tối ưu điện thoại, có chế độ tối, tông Grand Slam sân cứng.
 
 ## Tính năng
@@ -25,9 +28,14 @@ App quản lý hội tennis phong trào (12–16 thành viên cố định + vã
 
 ```
 index.html          app (HTML + CSS + JS, không cần build)
-capabilities.json   khai báo quyền db của artifact
-tests/mock.js       db giả lập trong bộ nhớ để chạy thử ngoài claude.ai
-tests/smoke.js      kiểm thử Playwright (điện thoại + máy tính, sáng + tối)
+capabilities.json   khai báo quyền db của artifact (bản claude.ai)
+firebase-config.js  cấu hình Firebase (bản web) – không phải mật khẩu
+firestore.rules     quy tắc bảo mật Firestore (bản web)
+manifest.webmanifest, icon-*.png   cài lên điện thoại
+tests/mock.js       db giả lập trong bộ nhớ để chạy thử bản claude.ai
+tests/smoke.js      kiểm thử Playwright bản claude.ai (điện thoại + máy tính, sáng + tối)
+tests/rules.mjs     kiểm thử 33 tình huống quyền của firestore.rules
+tests/web.js        kiểm thử bản web trên trình duyệt với máy giả lập Firebase (đăng nhập, cấp quyền, duyệt đơn)
 ```
 
 ## Dữ liệu (db của artifact)
@@ -47,6 +55,10 @@ Mỗi lượt đăng ký/xác nhận/đóng phí là một document riêng để
 
 ## Quyền
 
+Bản web: khách xem trang công khai; đăng nhập (Google/email) rồi được **chủ app/quản trị** cấp quyền ghi; người mới gửi đơn khi đã đăng nhập thì được cấp quyền tự động lúc Chủ tịch duyệt. Chi tiết: bảng trong [HUONG-DAN-FIREBASE.md](HUONG-DAN-FIREBASE.md).
+
+Vai trò trong hội (cả hai bản):
+
 - **Người xem** (link công khai): xem lịch, xếp hạng, quỹ, điều lệ, slide; gửi đơn gia nhập qua Zalo. Không thấy SĐT.
 - **Thành viên** (được Share với quyền Contributor/Editor): đăng ký buổi, ghi & xác nhận tỉ số, đóng phí.
 - **Chủ tịch**: duyệt thành viên/vãng lai (phủ quyết), chốt điểm trình, sửa điều lệ, bốc thăm.
@@ -55,11 +67,14 @@ Mỗi lượt đăng ký/xác nhận/đóng phí là một document riêng để
 
 ## Phát hành
 
-App là artifact `Tennis Group` (slug `8c6a8485-35e6-4ccf-9050-f880c39e1be9`). Cập nhật bằng cách phát hành lại `index.html` lên artifact; nếu đổi quyền db thì khai báo `capabilities.json` trước khi phát hành code dùng quyền mới.
+- **Bản web:** chép `index.html` (và các file đi kèm) vào `tennis/` của repo `cozyline/Talk-with-Da-Bao`, nhánh `main` → GitHub Pages tự cập nhật sau 1–2 phút. Đổi `firestore.rules` thì dán lại vào Firebase Console.
+- **Bản claude.ai:** artifact `Tennis Group` (slug `8c6a8485-35e6-4ccf-9050-f880c39e1be9`) – phát hành lại `index.html`; nếu đổi quyền db thì khai báo `capabilities.json` trước.
 
 ## Chạy thử
 
 ```bash
-npm install        # hoặc dùng playwright có sẵn
-npm test
+npm install && npx playwright install chromium
+npm test             # bản claude.ai
+npm run test:rules   # quy tắc bảo mật (cần Java)
+npm run test:web     # bản web với máy giả lập Firebase (cần Java)
 ```

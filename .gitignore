@@ -1,4 +1,4 @@
 node_modules/
-*.png
-!docs/*.png
-.DS_Store
+*.png.tmp
+web-*.png
+*-debug.log
