@@ -1,0 +1,11 @@
+{
+  "db": {
+    "rules": [
+      { "path": "", "read": "view", "write": "interact" },
+      { "path": "joins", "read": "interact", "write": "interact" },
+      { "path": "contacts", "read": "interact", "write": "interact" },
+      { "path": "jvotes", "read": "interact", "write": "interact" }
+    ]
+  },
+  "user": {}
+}
