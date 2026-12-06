@@ -33,9 +33,11 @@ Dữ liệu chung của hội nằm trên **Firebase** của Google, gói **Spar
    Đoạn cấu hình này **không phải mật khẩu**, để công khai được. Quyền đọc/ghi do `firestore.rules` ở bước 2 quyết định.
 
 ## 5. Nhận quyền chủ app và chuyển dữ liệu
-1. Mở bản cũ trên claude.ai (https://claude.ai/artifact/JLfzTMwLiYeUKD29tFydHz), vào **⚙︎ Cài đặt → Xuất toàn bộ dữ liệu**. App sẽ tải file `.json` về và đồng thời sao chép nội dung.
+1. Mở bản cũ trên claude.ai (https://claude.ai/artifact/JLfzTMwLiYeUKD29tFydHz), vào **⚙︎ Cài đặt → Xuất toàn bộ dữ liệu**. App sao chép toàn bộ dữ liệu vào bộ nhớ tạm. Nếu chưa sao chép được, bấm vào ô hiện ra để chọn hết rồi tự sao chép.
 2. Mở bản web, bấm **👤 → Đăng nhập Google**, rồi bấm **Nhận quyền chủ app**. Việc này chỉ làm một lần: người bấm đầu tiên sẽ là chủ app.
-3. Vào **⚙︎ Cài đặt → Nhập dữ liệu**, chọn file vừa tải (hoặc dán nội dung), rồi bấm **Đồng ý**.
+3. Vào **⚙︎ Cài đặt → Nhập dữ liệu**, dán nội dung vào ô, bấm **Nhập** rồi bấm **Đồng ý**.
+
+   Làm bước 1 và 3 trên **cùng một máy**, vì bộ nhớ tạm không chuyển được giữa hai máy.
 
 ## 6. Mời thành viên
 - Gửi link app vào nhóm Zalo. Nút **Mời cả hội qua Zalo** đã dùng sẵn link bản web.

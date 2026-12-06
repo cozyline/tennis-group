@@ -1934,11 +1934,14 @@ function dumpAll(){
 }
 function exportData(){
   const d = dumpAll(), txt = JSON.stringify(d), n = Object.keys(d.docs).length;
-  try{
+  if(WEB){ try{
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt], {type:"application/json"}));
     a.download = `tennis-group-${today()}.json`; document.body.appendChild(a); a.click(); a.remove();
-  }catch(e){}
-  copy(txt); toast(`Đã xuất ${n} mục (tải file + sao chép vào bộ nhớ tạm)`);
+  }catch(e){} }
+  copy(txt);
+  openDlg(`<h3>Đã xuất ${n} mục</h3><div class="muted" style="font-size:13px">${WEB ? "Đã tải file và sao chép nội dung." : "Đã sao chép toàn bộ dữ liệu vào bộ nhớ tạm."} Sang bản web: <b>⚙︎ Cài đặt → Nhập dữ liệu</b> rồi dán vào ô. Nếu chưa dán được, sao chép thủ công ô dưới đây.</div>
+    <textarea rows="6" readonly onfocus="this.select()">${esc(txt)}</textarea>
+    <div class="act"><button type="button" class="btn sec" onclick="copy(this.form.querySelector('textarea').value)">Sao chép lại</button><button class="btn" value="x">Xong</button></div>`);
 }
 function importData(){
   openDlg(`<h3>Nhập dữ liệu</h3>
