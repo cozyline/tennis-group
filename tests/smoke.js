@@ -1,4 +1,4 @@
-// Kiểm thử nhanh Tenis Group bằng Playwright với db giả lập trong bộ nhớ (tests/mock.js).
+// Kiểm thử nhanh Tennis Group bằng Playwright với db giả lập trong bộ nhớ (tests/mock.js).
 // Chạy: node tests/smoke.js   (cần playwright + chromium)
 const path = require("path");
 const { chromium } = require("playwright");
@@ -6,7 +6,7 @@ const APP = "file://" + path.resolve(__dirname, "..", "index.html");
 const MOCK = path.resolve(__dirname, "mock.js");
 
 function seed(store){
-  store["club/info"] = {name:"Tenis Group", fee:1200000, guestFee:150000, cap:16, courts:2, place:"Sân X", start:"2027-01", bank:"VCB 0123", bankOwner:"Linh", momo:"0909", hotline:"0901234567"};
+  store["club/info"] = {name:"Tennis Group", fee:1200000, guestFee:150000, cap:16, courts:2, place:"Sân X", start:"2027-01", bank:"VCB 0123", bankOwner:"Linh", momo:"0909", hotline:"0901234567"};
   const roles = {m0:"Chủ tịch", m1:"Phó chủ tịch – Tài chính", m2:"Ủy viên – Tổ chức", m3:"Ủy viên dự khuyết"};
   for(let i = 0; i < 12; i++) store["members/m"+i] = {name:"Anh "+i, level:String(500+i*20), active:true, role:roles["m"+i]||""};
   for(const d of ["2027-03-03","2027-03-05"]) store["sessions/s"+d] = {date:d, time:"20:00", end:"22:00", cost:1600000};

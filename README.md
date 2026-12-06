@@ -1,4 +1,4 @@
-# Tenis Group
+# Tennis Group
 
 App quản lý hội tennis phong trào (12–16 thành viên cố định + vãng lai), một file `index.html` chạy dưới dạng **artifact dùng chung trên claude.ai**: mọi thành viên mở cùng một link, dữ liệu lưu chung và cập nhật tức thì.
 
@@ -55,7 +55,7 @@ Mỗi lượt đăng ký/xác nhận/đóng phí là một document riêng để
 
 ## Phát hành
 
-App là artifact `Tenis Group` (slug `8c6a8485-35e6-4ccf-9050-f880c39e1be9`). Cập nhật bằng cách phát hành lại `index.html` lên artifact; nếu đổi quyền db thì khai báo `capabilities.json` trước khi phát hành code dùng quyền mới.
+App là artifact `Tennis Group` (slug `8c6a8485-35e6-4ccf-9050-f880c39e1be9`). Cập nhật bằng cách phát hành lại `index.html` lên artifact; nếu đổi quyền db thì khai báo `capabilities.json` trước khi phát hành code dùng quyền mới.
 
 ## Chạy thử
 
