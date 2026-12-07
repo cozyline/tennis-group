@@ -2,7 +2,7 @@
 
 App quản lý hội tennis phong trào (12–16 thành viên cố định + vãng lai). Một file `index.html` chạy được ở hai nơi. Mọi thành viên mở cùng một link, dữ liệu lưu chung và cập nhật tức thì.
 
-- **Bản web/điện thoại** (cài lên màn hình chính được, dữ liệu trên Firebase): https://cozyline.github.io/Talk-with-Da-Bao/tennis/. Cách bật: [HUONG-DAN-FIREBASE.md](HUONG-DAN-FIREBASE.md).
+- **Bản web/điện thoại** (cài lên màn hình chính được, dữ liệu trên Firebase): https://cozyline.github.io/tenis-group/. Cách bật: [HUONG-DAN-FIREBASE.md](HUONG-DAN-FIREBASE.md).
 - **Bản claude.ai** (artifact): https://claude.ai/artifact/JLfzTMwLiYeUKD29tFydHz
 
 App tự nhận biết đang chạy ở đâu: có `window.claude` thì dùng db của artifact, không có thì đọc `firebase-config.js` và dùng Firestore. Cả hai có cùng kiểu API (`collection().onSnapshot`, `doc().set/delete`).
@@ -67,7 +67,7 @@ Vai trò trong hội (cả hai bản):
 
 ## Phát hành
 
-- **Bản web:** chép `index.html` (và các file đi kèm) vào `tennis/` của repo `cozyline/Talk-with-Da-Bao`, nhánh `main` → GitHub Pages tự cập nhật sau 1–2 phút. Đổi `firestore.rules` thì dán lại vào Firebase Console.
+- **Bản web:** GitHub Pages phục vụ thẳng repo này (nhánh `main`, thư mục gốc). Đẩy lên `main` thì khoảng 1–2 phút sau app tự cập nhật. Đổi `firestore.rules` thì dán lại vào Firebase Console.
 - **Bản claude.ai:** artifact `Tennis Group` (slug `8c6a8485-35e6-4ccf-9050-f880c39e1be9`) – phát hành lại `index.html`; nếu đổi quyền db thì khai báo `capabilities.json` trước.
 
 ## Chạy thử
