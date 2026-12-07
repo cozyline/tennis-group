@@ -8,7 +8,7 @@ const MOCK = path.resolve(__dirname, "mock.js");
 function seed(store){
   store["club/info"] = {name:"Tennis Group", fee:1200000, guestFee:150000, cap:16, courts:2, place:"Sân X", start:"2027-01", bank:"VCB 0123", bankOwner:"Linh", momo:"0909", hotline:"0901234567"};
   const roles = {m0:"Chủ tịch", m1:"Phó chủ tịch – Tài chính", m2:"Ủy viên – Tổ chức", m3:"Ủy viên dự khuyết"};
-  for(let i = 0; i < 12; i++) store["members/m"+i] = {name:"Anh "+i, level:String(500+i*20), active:true, role:roles["m"+i]||""};
+  for(let i = 0; i < 12; i++) store["members/m"+i] = {no:i+1, name:i === 11 ? "Member 12" : "Anh "+i, level:String(500+i*20), active:true, role:roles["m"+i]||""};
   for(const d of ["2027-03-03","2027-03-05"]) store["sessions/s"+d] = {date:d, time:"20:00", end:"22:00", cost:1600000};
   store["matches/x1"] = {date:"2027-03-03", a:["m1","m2"], b:["m3","m4"], sa:6, sb:3, code:"2703-01"};
   for(const m of ["m1","m2","m3"]) store[`confirms/x1__${m}`] = {mt:"x1", m, sa:6, sb:3, code:"2703-01"};
@@ -62,6 +62,14 @@ const check = (ok, msg) => { console.log((ok ? "✓ " : "✗ ") + msg); if(!ok) 
       await p.click('button:text-is("Duyệt")'); await p.click("#cf button[value=yes]"); await p.waitForTimeout(900);
       const id = jk.split("/")[1];
       check(store["members/"+id] && !("phone" in store["members/"+id]) && store["contacts/"+id].phone === "0912345678", "duyệt: SĐT lưu riêng ở contacts");
+      check(store["members/"+id].no === 13, "duyệt: thành viên mới nhận số thứ tự kế tiếp (13)");
+      // chọn số thứ tự rồi nhập tên
+      await p.evaluate(() => { const d = document.querySelector("dialog[open]"); d && d.close(); setMe(null); go("home"); whoTab = "hoi"; render(); }); await p.waitForTimeout(100);
+      await p.click('.chip:text-is("Member 12")'); await p.waitForTimeout(150);
+      await p.fill("dialog [name=name]", "Tú"); await p.click("dialog button[value=ok]"); await p.waitForTimeout(200);
+      check(store["members/m11"].name === "Tú" && store["members/m11"].no === 12, "chọn số 12 → nhập tên Tú, giữ số thứ tự");
+      check(/Bạn là\s*12\. Tú/.test(await p.textContent(".me")), "hiện \"12. Tú\" để theo dõi");
+      await p.evaluate(() => setMe("m0")); await p.waitForTimeout(80);
       await p.evaluate(() => { const d = document.querySelector("dialog[open]"); d && d.close(); });
       // trả giải + liên hoan thiếu chia đều
       await p.evaluate(() => { go("fund"); prizePeriod = "2027-H1"; render(); });
