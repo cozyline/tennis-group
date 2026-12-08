@@ -5,9 +5,14 @@
   "description": "Tennis Group – app quản lý hội tennis chạy dưới dạng artifact dùng chung trên claude.ai",
   "scripts": {
     "test": "node tests/smoke.js",
-    "test:web": "node tests/web.js"
+    "test:web": "node tests/web.js",
+    "test:firebase": "firebase emulators:exec --only auth,firestore --project demo-tg \"node tests/web-firebase.js\"",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-tg \"node tests/rules.mjs\""
   },
   "devDependencies": {
-    "playwright": "^1.40.0"
+    "playwright": "^1.40.0",
+    "firebase": "^10.12.2",
+    "firebase-tools": "^13.0.0",
+    "@firebase/rules-unit-testing": "^3.0.4"
   }
 }

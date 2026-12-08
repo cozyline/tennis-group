@@ -2,10 +2,10 @@
 
 App quản lý hội tennis phong trào (12–16 thành viên cố định + vãng lai). Một file `index.html` chạy được ở hai nơi. Mọi thành viên mở cùng một link, dữ liệu lưu chung và cập nhật tức thì.
 
-- **Bản web/điện thoại** (cài lên màn hình chính được, dữ liệu trong Google Sheets của hội): https://cozyline.github.io/tennis-group/. Cách bật: [HUONG-DAN-GOOGLE-SHEETS.md](HUONG-DAN-GOOGLE-SHEETS.md).
+- **Bản web/điện thoại** (cài lên màn hình chính được): https://cozyline.github.io/tennis-group/. Dữ liệu lưu ở **Firebase** ([HUONG-DAN-FIREBASE.md](HUONG-DAN-FIREBASE.md): tức thì, đăng nhập Google/email) hoặc **Google Sheets** ([HUONG-DAN-GOOGLE-SHEETS.md](HUONG-DAN-GOOGLE-SHEETS.md): link riêng cho từng thành viên).
 - **Bản claude.ai** (artifact): https://claude.ai/artifact/JLfzTMwLiYeUKD29tFydHz
 
-App tự nhận biết đang chạy ở đâu: có `window.claude` thì dùng db của artifact, không có thì đọc `sheets-config.js` và dùng Google Sheets qua Apps Script (`apps-script/Code.gs`). Cả hai có cùng kiểu API (`collection().onSnapshot`, `doc().set/delete`). Bản Sheets đồng bộ bằng cách hỏi máy chủ mỗi 15 giây, có bộ nhớ đệm trên máy.
+App tự nhận biết đang chạy ở đâu: có `window.claude` thì dùng db của artifact, không có thì `firebase-config.js` có cấu hình → Firestore; nếu không → `sheets-config.js` → Google Sheets qua Apps Script (`apps-script/Code.gs`). Cả hai có cùng kiểu API (`collection().onSnapshot`, `doc().set/delete`). Bản Sheets đồng bộ bằng cách hỏi máy chủ mỗi 15 giây, có bộ nhớ đệm trên máy.
 - Giao diện tiếng Việt, tối ưu điện thoại, có chế độ tối, tông Grand Slam sân cứng.
 
 ## Tính năng
@@ -29,13 +29,17 @@ App tự nhận biết đang chạy ở đâu: có `window.claude` thì dùng db
 ```
 index.html          app (HTML + CSS + JS, không cần build)
 capabilities.json   khai báo quyền db của artifact (bản claude.ai)
+firebase-config.js  cấu hình Firebase (để null nếu dùng Google Sheets) – không phải mật khẩu
+firestore.rules     quy tắc bảo mật Firestore (dán vào Firebase Console)
 sheets-config.js    địa chỉ Apps Script của Google Sheets hội (bản web)
 apps-script/Code.gs cầu nối Google Sheets ↔ app: lưu dữ liệu, link riêng (key) của thành viên, quyền đọc/ghi
 manifest.webmanifest, icon-*.png   cài lên điện thoại
 tests/mock.js       db giả lập trong bộ nhớ để chạy thử bản claude.ai
 tests/smoke.js      kiểm thử Playwright bản claude.ai (điện thoại + máy tính, sáng + tối)
 tests/fake-gas.js   chạy chính Code.gs trong Node với Google Sheets giả lập
-tests/web.js        kiểm thử bản web: khách, link quản trị, link riêng thành viên, duyệt đơn, thu hồi, nhập dữ liệu
+tests/rules.mjs     kiểm thử 33 tình huống quyền của firestore.rules
+tests/web-firebase.js kiểm thử bản web Firebase với máy giả lập (đăng nhập, cấp quyền, duyệt đơn, thu hồi)
+tests/web.js        kiểm thử bản web Google Sheets: khách, link quản trị, link riêng thành viên, duyệt đơn, thu hồi, nhập dữ liệu
 ```
 
 ## Dữ liệu (db của artifact)
@@ -55,7 +59,9 @@ Mỗi lượt đăng ký/xác nhận/đóng phí là một document riêng để
 
 ## Quyền
 
-Bản web: khách (link chung) xem trang công khai và gửi được đơn gia nhập. Thành viên mở **link riêng** (`#k=…`, tạo trong 👤) thì được ghi và thấy SĐT; app tự nhận ra số thứ tự. **Quản trị** tạo, gửi, thu hồi link riêng. Chủ tịch duyệt đơn bằng link quản trị thì người mới tự có link. Chi tiết: [HUONG-DAN-GOOGLE-SHEETS.md](HUONG-DAN-GOOGLE-SHEETS.md).
+Bản web Firebase: khách xem trang công khai; đăng nhập Google/email, chọn số thứ tự, xin quyền → chủ app/quản trị cấp; người mới gửi đơn khi đã đăng nhập thì được cấp quyền tự động lúc Chủ tịch duyệt.
+
+Bản web Google Sheets: khách (link chung) xem trang công khai và gửi được đơn gia nhập. Thành viên mở **link riêng** (`#k=…`, tạo trong 👤) thì được ghi và thấy SĐT; app tự nhận ra số thứ tự. **Quản trị** tạo, gửi, thu hồi link riêng. Chủ tịch duyệt đơn bằng link quản trị thì người mới tự có link. Chi tiết: [HUONG-DAN-GOOGLE-SHEETS.md](HUONG-DAN-GOOGLE-SHEETS.md).
 
 Vai trò trong hội (cả hai bản):
 
@@ -75,5 +81,7 @@ Vai trò trong hội (cả hai bản):
 ```bash
 npm install && npx playwright install chromium
 npm test             # bản claude.ai
-npm run test:web     # bản web với Google Sheets giả lập (chạy chính Code.gs)
+npm run test:web       # bản web Google Sheets (chạy chính Code.gs trên Sheets giả lập)
+npm run test:firebase  # bản web Firebase với máy giả lập (cần Java)
+npm run test:rules     # quy tắc bảo mật Firestore (cần Java)
 ```
