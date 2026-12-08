@@ -279,39 +279,51 @@ function rebuild(){
   pairState.plan = p && p.date === today() ? JSON.parse(JSON.stringify(p.rounds || (p.games ? [{games:p.games, rest:p.rest||[]}] : []))) : [];
 }
 let rq = 0;
-function schedule(){ if(rq) return; rq = requestAnimationFrame(() => { rq = 0; rebuild(); render(); }); }
+function schedule(){ if(rq) return; rq = requestAnimationFrame(() => { rq = 0; rebuild(); autoMe(); render(); }); }
+/* Link riêng gắn với số thứ tự: mở link là app tự biết "Bạn là ai"; lần đầu thì hỏi tên */
+function autoMe(){
+  if(!WEB || !acc.member || !C.members[acc.member] || ME === acc.member) return;
+  ME = acc.member; try{ localStorage.setItem("hoiTennis.me", ME); }catch(e){}
+  if(isPlaceholder(mem(ME)) && !dlg.open) setTimeout(() => nameDlg(ME), 400);
+}
 function setStatus(k){
   const t = {wait:"Đang kết nối…", ok:"● Đã đồng bộ", slow:"Mạng chậm – dữ liệu có thể cũ", err:"Mất kết nối dữ liệu", off:"Chưa kết nối dữ liệu chung"}[k];
-  const el = $("#status"); el.textContent = readOnly && k === "ok" ? (WEB && !authUser ? "● Chỉ xem · 👤 đăng nhập" : "● Chỉ xem") : t; accBtn(); el.dataset.k = k;
+  const el = $("#status"); el.textContent = readOnly && k === "ok" ? (WEB && !KEY ? "● Chỉ xem · 👤 thành viên" : "● Chỉ xem") : t; accBtn(); el.dataset.k = k;
 }
-/* ============ KẾT NỐI DỮ LIỆU: claude.ai (artifact) hoặc Firebase (bản web/điện thoại) ============ */
-let WEB = false, fbAuth = null, authUser = null, acc = {owner:null, admin:false, editor:false, req:null}, unsubs = [];
+/* ============ KẾT NỐI DỮ LIỆU: claude.ai (artifact) hoặc Google Sheets (bản web/điện thoại) ============ */
+let WEB = false, unsubs = [];
+const acc = {role:"", member:"", note:"", checked:false};
+const KEY_LS = "hoiTennis.key", CACHE_LS = "hoiTennis.cache";
+let KEY = ""; try{ KEY = localStorage.getItem(KEY_LS) || ""; }catch(e){}
+(() => { const m = /[#&]k=([a-z0-9]{8,40})/i.exec(location.hash); if(m){ KEY = m[1]; try{ localStorage.setItem(KEY_LS, KEY); }catch(e){} history.replaceState(null, "", location.pathname + location.search); } })();
 const loadJs = src => new Promise((ok, no) => { const e = document.createElement("script"); e.src = src; e.onload = ok; e.onerror = no; document.head.appendChild(e); });
-const FB_VER = "10.12.2", FB_CDN = `https://www.gstatic.com/firebasejs/${FB_VER}/`;
 async function connect(){
   setStatus("wait");
   try{ db = window.claude && window.claude.use ? await window.claude.use("db") : null; }catch(e){ db = null; }
   if(db){ subscribe(); claudePerm(); return; }
-  // Bản web: đọc cấu hình Firebase (firebase-config.js cạnh index.html)
-  try{ if(!window.FIREBASE_CONFIG) await loadJs("firebase-config.js"); }catch(e){}
-  const cfg = window.FIREBASE_CONFIG;
-  if(!cfg || !cfg.apiKey){ offline = true; ready = true; setStatus("off"); render(); return; }
-  try{
-    if(!window.firebase) for(const f of ["firebase-app-compat.js","firebase-auth-compat.js","firebase-firestore-compat.js"]) await loadJs(FB_CDN + f);
-    const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(cfg);
-    db = app.firestore(); fbAuth = app.auth(); WEB = true;
-    if(cfg.emulator){ db.useEmulator("127.0.0.1", 8080); fbAuth.useEmulator("http://127.0.0.1:9099"); } // chỉ dùng khi kiểm thử
-    try{ await db.enablePersistence({synchronizeTabs:true}); }catch(e){}
-  }catch(e){ offline = true; ready = true; setStatus("err"); render(); return; }
-  readOnly = true; render();
-  finishEmailLink();
-  fbAuth.getRedirectResult().catch(e => authErr(e));
-  fbAuth.onAuthStateChanged(u => { authUser = u; acc = {owner:acc.owner, admin:false, editor:false, req:null}; ADM.requests = {}; ADM.editors = {}; ADM.admins = {}; subscribe(); accBtn(); afterLoginJoin(); if(dlg.open && dlg.dataset.k === "acc") accountDlg(); });
+  // Bản web: đọc địa chỉ Apps Script của Google Sheets (sheets-config.js cạnh index.html)
+  try{ if(!window.SHEETS_URL) await loadJs("sheets-config.js"); }catch(e){}
+  if(!window.SHEETS_URL){ offline = true; ready = true; setStatus("off"); render(); return; }
+  WEB = true; db = sheetDb(window.SHEETS_URL); readOnly = true;
+  subscribe(); privSubs();
+  whoami();
+}
+async function whoami(){
+  if(!KEY){ Object.assign(acc, {role:"", member:"", note:"", checked:true}); applyRole(); return; }
+  try{ const r = await db.call({op:"whoami"}); Object.assign(acc, r, {checked:true}); }
+  catch(e){ acc.checked = true; if(e.code !== "network") acc.role = ""; }
+  if(KEY && acc.checked && !acc.role) toast("Link riêng không còn hiệu lực – nhờ Ban điều hành gửi lại");
+  applyRole();
+}
+function applyRole(){
+  readOnly = !acc.role; accBtn();
+  if(acc.role === "admin") loadKeys();
+  setStatus(ready ? "ok" : "wait"); schedule();
+  if(dlg.open && dlg.dataset.k === "acc") accountDlg();
 }
 function subscribe(){
-  unsubs.forEach(f => { try{ f(); }catch(e){} }); unsubs = []; loaded.clear(); ready = false; privOn = false;
-  // bản web có bộ nhớ đệm: cần cả thay đổi metadata để biết khi nào đã đồng bộ với máy chủ
-  const on = (ref, fn, err) => { const u = WEB ? ref.onSnapshot({includeMetadataChanges:true}, fn, err) : ref.onSnapshot(fn, err); if(typeof u === "function") unsubs.push(u); };
+  unsubs.forEach(f => { try{ f(); }catch(e){} }); unsubs = []; loaded.clear(); ready = false;
+  const on = (ref, fn, err) => { const u = ref.onSnapshot(fn, err); if(typeof u === "function") unsubs.push(u); };
   const timer = setTimeout(() => { if(!ready) setStatus("slow"); }, 10000);
   const fail = e => { clearTimeout(timer); ready = true; setStatus("err"); schedule(); };
   const done = (k, snap) => {
@@ -326,49 +338,14 @@ function subscribe(){
   on(db.doc("club/charter"), s => { C.charter = s.exists ? {...s.data()} : null; schedule(); }, () => {});
   on(db.doc("club/budget"), s => { C.budget = s.exists ? {...s.data()} : null; schedule(); }, () => {});
   on(db.doc("live/pairing"), s => { C.pairing = s.exists ? s.data() : null; done("pairing", s); }, fail);
-  if(!WEB) return privSubs(on);
-  // Bản web: quyền theo tài khoản đăng nhập (chủ app → quản trị → thành viên được ghi → chỉ xem)
-  ["contacts","joins","jvotes"].forEach(c => C[c] = {});
-  on(db.doc("club/owner"), s => { if(s.metadata.hasPendingWrites) return; acc.owner = s.exists ? s.data().uid : ""; webPerm(on); }, () => { acc.owner = ""; webPerm(on); });
-  if(!authUser){ webPerm(on); return; }
-  const me = authUser.uid;
-  on(db.doc("admins/"+me), s => { if(s.metadata.hasPendingWrites) return; acc.admin = s.exists; webPerm(on); }, () => {});
-  on(db.doc("editors/"+me), s => { if(s.metadata.hasPendingWrites) return; acc.editor = s.exists; webPerm(on); }, () => {});
-  on(db.doc("requests/"+me), s => { const had = !!acc.req; acc.req = s.exists ? s.data() : null; schedule(); if(had !== !!acc.req && dlg.open && dlg.dataset.k === "acc") accountDlg(); }, () => {});
+  if(!WEB) privSubs(on);
 }
 function privSubs(on){
+  on = on || ((ref, fn, err) => { const u = ref.onSnapshot(fn, err); if(typeof u === "function") unsubs.push(u); });
   // chỉ Ban điều hành/thành viên (quyền chỉnh sửa) đọc được SĐT, đơn gia nhập, ý kiến – người xem qua link quảng cáo thì không
-  ["contacts","joins","jvotes"].forEach(c => {
-    const go = n => on(db.collection(c), snap => {
-      const o = {}; snap.docs.forEach(d => o[d.id] = {...d.data(), id:d.id}); C[c] = o; schedule();
-    }, () => { if(WEB && n < 3) setTimeout(() => { if(privOn) go(n + 1); }, 1500 * (n + 1)); }); // quyền vừa được cấp: thử lại
-    go(0);
-  });
-}
-const isOwnerAcc = () => !!(authUser && acc.owner && acc.owner === authUser.uid);
-const isAdminAcc = () => isOwnerAcc() || acc.admin;
-const canWriteAcc = () => isAdminAcc() || acc.editor;
-let privOn = false;
-function webPerm(on){
-  const w = canWriteAcc();
-  if(w && !privOn){ privOn = true; privSubs(on || ((ref, fn, err) => { const u = ref.onSnapshot(fn, err); unsubs.push(u); })); }
-  if(!w) privOn = false;
-  readOnly = !w; setStatus(ready ? "ok" : "wait"); schedule();
-  const key = [acc.owner, acc.admin, acc.editor].join("|");
-  if(key !== webPerm.k){ webPerm.k = key; if(dlg.open && dlg.dataset.k === "acc") accountDlg(); }
-  if(isAdminAcc()) adminSubs();
-}
-let reqUnsub = null;
-const ADM = {requests:{}, editors:{}, admins:{}};
-function adminSubs(){
-  if(reqUnsub) return;
-  const subs = [];
-  const go = (c, n) => subs.push(db.collection(c).onSnapshot(snap => {
-    const o = {}; snap.docs.forEach(d => o[d.id] = {...d.data(), id:d.id}); ADM[c] = o; schedule(); if(dlg.open && dlg.dataset.k === "acc") accountDlg();
-  }, () => { if(n < 3) setTimeout(() => { if(reqUnsub && isAdminAcc()) go(c, n + 1); }, 1500 * (n + 1)); }));
-  ["requests","editors","admins"].forEach(c => go(c, 0));
-  reqUnsub = () => subs.forEach(f => f());
-  unsubs.push(() => { reqUnsub && reqUnsub(); reqUnsub = null; });
+  ["contacts","joins","jvotes"].forEach(c => on(db.collection(c), snap => {
+    const o = {}; snap.docs.forEach(d => o[d.id] = {...d.data(), id:d.id}); C[c] = o; schedule();
+  }, () => {}));
 }
 async function claudePerm(){
   try{
@@ -376,11 +353,75 @@ async function claudePerm(){
     if(u && u.can){ const ok = await u.can("data.write"); if(ok === false){ readOnly = true; setStatus(ready ? "ok" : "wait"); render(); } }
   }catch(e){}
 }
+/* Kho dữ liệu trên Google Sheets (qua Apps Script), cùng kiểu API với db của claude.ai: collection/doc, onSnapshot, set, delete.
+   Đồng bộ bằng cách hỏi máy chủ định kỳ (15 giây khi đang mở app), ghi thì hiện ngay trên máy mình. */
+function sheetDb(url){
+  const docs = new Map(), listeners = new Set(), POLL = window.SHEETS_POLL || 15000;
+  let since = 0, loadedOnce = false, timer = 0, pulling = null;
+  const clone = o => JSON.parse(JSON.stringify(o));
+  const colOf = p => p.split("/")[0];
+  try{ const c = JSON.parse(localStorage.getItem(CACHE_LS) || "null"); if(c && c.url === url && c.key === KEY && Date.now() - (c.since || 0) < 25 * 864e5){ c.docs.forEach(([p, d]) => docs.set(p, d)); since = c.since || 0; } }catch(e){}
+  const save = () => { try{ localStorage.setItem(CACHE_LS, JSON.stringify({url, key:KEY, since, docs:[...docs]})); }catch(e){} };
+  const colSnap = (c, fromCache) => ({metadata:{fromCache}, docs:[...docs].filter(([p]) => colOf(p) === c).map(([p, d]) => ({id:p.slice(c.length + 1), data:() => clone(d)}))});
+  const docSnap = (p, fromCache) => ({metadata:{fromCache}, exists:docs.has(p), data:() => docs.has(p) ? clone(docs.get(p)) : undefined});
+  const fire = (l, fromCache) => l.fn(l.col ? colSnap(l.key, fromCache) : docSnap(l.key, fromCache));
+  const emit = (cols, fromCache) => listeners.forEach(l => { if(cols === "all" || cols.has(l.col ? l.key : colOf(l.key))) fire(l, fromCache); });
+  async function call(body){
+    let r;
+    try{ r = await fetch(url, {method:"POST", headers:{"content-type":"text/plain;charset=utf-8"}, body:JSON.stringify({...body, key:KEY})}); }
+    catch(e){ const x = new Error("network"); x.code = "network"; throw x; }
+    let j; try{ j = await r.json(); }catch(e){ const x = new Error("bad_response"); x.code = "network"; throw x; }
+    if(j.error){ const x = new Error(j.message || j.error); x.code = j.error; throw x; }
+    return j;
+  }
+  async function pull(){
+    if(pulling) return pulling;
+    pulling = (async () => {
+      try{
+        const j = await call({op:"pull", since: loadedOnce || since ? Math.max(0, since - 5000) : 0});
+        const cols = new Set();
+        if(!loadedOnce && !since) docs.clear();
+        for(const x of j.docs){ x.d === null ? docs.delete(x.p) : docs.set(x.p, x.d); cols.add(colOf(x.p)); }
+        if(!j.role) for(const p of [...docs.keys()]) if(["contacts","joins","jvotes"].includes(colOf(p))){ docs.delete(p); cols.add(colOf(p)); }
+        since = j.now;
+        if(!loadedOnce){ loadedOnce = true; emit("all", false); } else if(cols.size) emit(cols, false);
+        save(); online(true);
+      }catch(e){ online(false, e); if(!loadedOnce) listeners.forEach(l => l.err && l.err(e)); }
+      finally{ pulling = null; }
+    })();
+    return pulling;
+  }
+  function loop(){ clearTimeout(timer); if(document.visibilityState !== "hidden") timer = setTimeout(() => pull().then(loop), POLL); }
+  document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible"){ pull().then(loop); } else clearTimeout(timer); });
+  window.addEventListener("online", () => pull());
+  setTimeout(() => pull().then(loop));
+  function listen(col, key, fn, err){
+    const l = {col, key, fn, err}; listeners.add(l);
+    if(docs.size || loadedOnce) setTimeout(() => listeners.has(l) && fire(l, !loadedOnce));
+    return () => listeners.delete(l);
+  }
+  async function write(p, d){
+    const had = docs.has(p), old = docs.get(p);
+    d === null ? docs.delete(p) : docs.set(p, clone(d)); emit(new Set([colOf(p)]), false);
+    try{ await call(d === null ? {op:"delete", path:p} : {op:"set", path:p, data:d}); save(); }
+    catch(e){ had ? docs.set(p, old) : docs.delete(p); emit(new Set([colOf(p)]), false); throw e; }
+  }
+  return {
+    collection: c => ({onSnapshot: (fn, err) => listen(true, c, fn, err)}),
+    doc: p => ({onSnapshot: (fn, err) => listen(false, p, fn, err), set: d => write(p, d), delete: () => write(p, null)}),
+    call, pull, reset(){ docs.clear(); since = 0; loadedOnce = false; try{ localStorage.removeItem(CACHE_LS); }catch(e){} return pull(); }
+  };
+}
+let netOk = true;
+function online(ok, e){
+  if(ok === netOk) return; netOk = ok;
+  if(!ok && ready) setStatus(e && e.code === "network" ? "slow" : "err"); else if(ok) setStatus(ready ? "ok" : "wait");
+}
 const clean = o => { const r = JSON.parse(JSON.stringify(o)); delete r.id; delete r.attendees; return r; };
 function werr(e){
   const c = e && e.code;
-  if(c === "invalid_argument" || c === "not_granted" || c === "permission-denied"){ readOnly = true; setStatus("ok"); render(); toast(WEB ? (authUser ? "Tài khoản chưa được cấp quyền ghi – bấm 👤 để xin quyền" : "Đăng nhập (👤) để ghi dữ liệu") : "Bạn chỉ có quyền xem – nhờ chủ hội mời với quyền chỉnh sửa"); }
-  else if(c === "unavailable") toast("Mất mạng – dữ liệu sẽ tự gửi khi có mạng lại");
+  if(c === "invalid_argument" || c === "not_granted" || c === "permission-denied"){ readOnly = true; setStatus("ok"); render(); toast(WEB ? "Cần link riêng của thành viên – bấm 👤" : "Bạn chỉ có quyền xem – nhờ chủ hội mời với quyền chỉnh sửa"); }
+  else if(c === "network") toast("Mất mạng – chưa lưu được, thử lại khi có mạng");
   else if(c === "quota_exceeded") toast("Kho dữ liệu đã đầy – hãy xoá bớt trận cũ");
   else toast("Chưa lưu được, thử lại sau");
   return false;
@@ -554,8 +595,6 @@ function saveJoin(fd){
   const skills = readSkills(fd);
   if(Object.keys(skills).length < SKILLS.length){ toast(`Chấm đủ 12 kỹ thuật (còn ${SKILLS.length - Object.keys(skills).length})`); return false; }
   const id = uid(), note = (fd.get("note")||"").trim(), app = {name, phone, type, gender, age, exp, skills, level:fd.get("level"), note, at:today()};
-  if(WEB && db && !authUser){ joinSignIn(app); return true; }
-  if(WEB && authUser && readOnly){ app.uid = authUser.uid; app.email = authUser.email || ""; }
   if(!db || (readOnly && !WEB)){ joinViaZalo(app); return true; }
   W("joins/"+id, app).then(ok => {
     if(!ok){ joinViaZalo(app); return; }
@@ -596,7 +635,7 @@ function approveJoin(id, on){
   ask(`Duyệt ${r.name} vào hội? (Ban điều hành: ${yes} đồng ý, ${no} không)`, async () => {
     const ok = await W("members/"+id, {no:nextNo(), name:r.name, phone:r.phone, gender:r.gender||"", age:r.age||"", exp:r.exp||"", skills:r.skills||{}, type:r.type, level:r.level||"550", role:"", active:true, joinAt:r.at, approvedAt:today(), approvedBy:ME||""});
     if(!ok) return;
-    if(WEB && r.uid) await db.doc("editors/"+r.uid).set({name:r.name, email:r.email||"", member:id, join:id, by:authUser ? authUser.uid : "", at:today()}).catch(() => toast("Chưa cấp được quyền ghi cho tài khoản này – nhờ chủ app cấp trong 👤"));
+    if(WEB && acc.role === "admin") await makeKey(id, true);
     await cleanup(); toast(`Đã duyệt ${r.name}`); setTimeout(()=>{ if(mem(id)) inviteDlg(id); }, 400);
   });
 }
@@ -1000,7 +1039,7 @@ function render(){
   $("#clubName").textContent = S.club.name; document.title = S.club.name;
   document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.tab===tab));
   if(!ready && !S.members.length){ $("#view").innerHTML = `<div class="card empty">Đang tải dữ liệu của hội…</div>`; return; }
-  const note = tab === "intro" ? "" : offline ? `<div class="banner">Chưa kết nối kho dữ liệu chung (thiếu cấu hình Firebase hoặc mất mạng). Ở đây bạn chỉ xem giao diện.</div>`
+  const note = tab === "intro" ? "" : offline ? `<div class="banner">Chưa kết nối kho dữ liệu chung (chưa cài Google Sheets hoặc mất mạng). Ở đây bạn chỉ xem giao diện.</div>`
     : readOnly ? `<div class="banner">Bạn đang xem trang công khai của hội. Muốn tham gia? Điền form <b>Thành viên mới</b> bên dưới. Thành viên trong hội: ${WEB ? `<a href="#" onclick="accountDlg();return false">đăng nhập</a> rồi xin quyền ghi` : "nhờ Ban điều hành mời với quyền chỉnh sửa"}.</div>` : "";
   const v = ({home, members, sessions, pair, matches, fund, charter, intro}[tab] || home)();
   // giữ nội dung đang gõ trong form đăng ký khi dữ liệu chung cập nhật
@@ -1648,9 +1687,10 @@ const appLink = () => (S.club.link || (WEB ? location.origin + location.pathname
 const zaloLink = phone => { let d = String(phone||"").replace(/\D/g,""); if(d.startsWith("84")) d = "0" + d.slice(2); return d.length >= 9 ? "https://zalo.me/" + d : "https://zalo.me/"; };
 function inviteText(m){
   const b = bud(), days = b.days.map(d=>["CN","T2","T3","T4","T5","T6","T7"][d]).join(" & ");
+  const link = WEB && m && typeof keyOf === "function" && keyOf(m.id) ? personalLink(keyOf(m.id)) : appLink();
   return `🎾 ${m ? (isPlaceholder(m) ? `Chào thành viên số ${mno(m)}!` : `Chào ${m.name}!`) : "Chào cả nhà!"} Mời ${m ? "bạn" : "mọi người"} vào app ${S.club.name} để đăng ký buổi chơi, xem chia trận, ghi & xác nhận tỉ số, theo dõi hội phí và quỹ tournament.
-👉 Mở app: ${appLink()}
-✅ Lần đầu mở: ở mục "Bạn là ai trong hội?" chọn ${m ? (mno(m) ? `số ${mno(m)}${isPlaceholder(m) ? "" : ` (${m.name})`}` : `tên "${m.name}"`) : "đúng số thứ tự Ban điều hành đã báo"} rồi nhập tên của mình (chỉ cần làm 1 lần trên mỗi máy).
+👉 Mở app${link !== appLink() ? " (link riêng của bạn, đừng chia sẻ)" : ""}: ${link}
+${link !== appLink() ? `✅ Mở link là app tự nhận ra bạn là thành viên số ${mno(m)}${isPlaceholder(m) ? " – nhập tên của mình khi được hỏi" : ""}. Cài lên màn hình chính để lần sau mở nhanh.` : `✅ Lần đầu mở: ở mục "Bạn là ai trong hội?" chọn ${m ? (mno(m) ? `số ${mno(m)}${isPlaceholder(m) ? "" : ` (${m.name})`}` : `tên "${m.name}"`) : "đúng số thứ tự Ban điều hành đã báo"} rồi nhập tên của mình (chỉ cần làm 1 lần trên mỗi máy).`}
 📅 Lịch chơi: ${days} hàng tuần, ${b.courts} sân, 20:00–22:00 · Phí tháng ${money(due())} (gồm tiền banh).
 📜 Đọc Điều lệ hội ở nút "Điều lệ" trên đầu app.`;
 }
@@ -1804,116 +1844,70 @@ function installCard(){
     <button class="btn sm sec" title="Ẩn" onclick="try{localStorage.setItem('hoiTennis.noInstall','1')}catch(e){};schedule()">✕</button></div>`;
 }
 
-/* ============ TÀI KHOẢN (chỉ bản web/điện thoại – Firebase) ============ */
+/* ============ LINK RIÊNG CỦA THÀNH VIÊN (bản web – Google Sheets) ============ */
+const ADM = {keys:[]};
 function accBtn(){
   const b = document.getElementById("btnAcc"); if(!b) return;
-  b.hidden = !WEB; b.classList.toggle("on", !!authUser);
-  b.textContent = authUser ? ((authUser.displayName || authUser.email || "?").trim()[0] || "?").toUpperCase() : "👤";
+  b.hidden = !WEB; b.classList.toggle("on", !!acc.role);
+  b.textContent = acc.role ? (mem(acc.member) && mno(mem(acc.member)) ? String(mno(mem(acc.member))) : acc.role === "admin" ? "QT" : "✓") : "👤";
 }
-function authErr(e){
-  const c = e && e.code || "";
-  if(!c || c === "auth/popup-closed-by-user" || c === "auth/cancelled-popup-request") return;
-  if(c === "auth/unauthorized-domain") return toast("Tên miền này chưa được thêm vào Firebase (Authorized domains)");
-  if(c === "auth/network-request-failed") return toast("Mất mạng – thử lại sau");
-  toast("Chưa đăng nhập được: " + c.replace("auth/",""));
-}
-async function signInGoogle(){
-  const pr = new firebase.auth.GoogleAuthProvider(); pr.setCustomParameters({prompt:"select_account"});
-  try{ await fbAuth.signInWithPopup(pr); dlg.open && dlg.dataset.k === "acc" && accountDlg(); }
-  catch(e){
-    if(["auth/popup-blocked","auth/operation-not-supported-in-this-environment"].includes(e.code)) return fbAuth.signInWithRedirect(pr).catch(authErr);
-    authErr(e);
-  }
-}
-const EMAIL_KEY = "hoiTennis.emailLink";
-function emailLinkDlg(){
-  openDlg(`<h3>Đăng nhập bằng email</h3>
-    <div class="muted" style="font-size:13px">App gửi một đường link đăng nhập vào email. Mở email <b>trên chính máy này</b> và bấm link là xong, không cần mật khẩu.</div>
-    <label>Email</label><input name="email" type="email" required autocomplete="email" placeholder="ten@gmail.com">
-    <div class="act"><button class="btn sec" value="x" formnovalidate>Đóng</button><button class="btn" value="ok">Gửi link</button></div>`,
-  fd => {
-    const email = fd.get("email").trim();
-    fbAuth.sendSignInLinkToEmail(email, {url: location.origin + location.pathname, handleCodeInApp:true})
-      .then(() => { try{ localStorage.setItem(EMAIL_KEY, email); }catch(e){} toast("Đã gửi link – kiểm tra hộp thư (cả mục Spam)"); })
-      .catch(authErr);
-  });
-}
-async function finishEmailLink(){
-  if(!fbAuth.isSignInWithEmailLink(location.href)) return;
-  let email = ""; try{ email = localStorage.getItem(EMAIL_KEY) || ""; }catch(e){}
-  if(!email) email = prompt("Nhập lại email bạn dùng để đăng nhập") || "";
-  try{ if(email) await fbAuth.signInWithEmailLink(email, location.href); try{ localStorage.removeItem(EMAIL_KEY); }catch(e){} toast("Đã đăng nhập"); }
-  catch(e){ authErr(e); }
-  history.replaceState(null, "", location.pathname);
-}
-let pendingJoin = null;
-function joinSignIn(app){
-  pendingJoin = app;
-  openDlg(`<h3>Đăng nhập để gửi đơn</h3>
-    <div class="muted" style="font-size:13px">Đăng nhập một lần để Ban điều hành duyệt đơn; khi được duyệt, tài khoản này tự có quyền dùng app. Không muốn đăng nhập thì gửi đơn qua Zalo.</div>
-    <div class="act" style="flex-wrap:wrap"><button type="button" class="btn" onclick="signInGoogle()">Đăng nhập Google</button>
-    <button type="button" class="btn sec" onclick="emailLinkDlg()">Dùng email</button>
-    <button type="button" class="btn zalo" onclick="const a=pendingJoin;pendingJoin=null;joinViaZalo(a)">Gửi qua Zalo</button></div>`);
-  dlg.dataset.k = "join";
-}
-function afterLoginJoin(){
-  if(!pendingJoin || !authUser) return;
-  const a = {...pendingJoin, uid:authUser.uid, email:authUser.email||""}, id = uid(); pendingJoin = null;
-  W("joins/"+id, a).then(ok => { if(ok){ try{ localStorage.setItem("hoiTennis.join", JSON.stringify({id, name:a.name, at:today()})); }catch(e){} dlg.open && dlg.close(); whoTab = "hoi"; render(); toast("Đã gửi đơn – chờ Chủ tịch duyệt"); } else joinViaZalo(a); });
-}
-async function claimOwner(){
-  ask("Nhận quyền CHỦ APP? Chỉ làm một lần, người làm là người quản lý kỹ thuật của hội (cấp/thu hồi quyền ghi).", async () => {
-    try{ await db.doc("club/owner").set({uid:authUser.uid, email:authUser.email||"", at:today()}); await db.doc("editors/"+authUser.uid).set({name:authUser.displayName||"", email:authUser.email||"", at:today()}); toast("Bạn là chủ app"); }
-    catch(e){ werr(e); }
-  });
-}
-async function requestAccess(fd){
-  const m = fd.get("m"), name = (mem(m) && mem(m).name) || authUser.displayName || "";
-  try{ await db.doc("requests/"+authUser.uid).set({name, m:m||"", email:authUser.email||"", at:today()}); if(m && !ME) setMe(m); toast("Đã gửi – chờ quản trị cấp quyền"); }catch(e){ werr(e); }
-}
-async function grantAcc(id, on){
-  const r = ADM.requests[id] || {};
+async function loadKeys(){ try{ ADM.keys = (await db.call({op:"keys"})).keys || []; schedule(); if(dlg.open && dlg.dataset.k === "acc") accountDlg(); }catch(e){} }
+const keyOf = id => ADM.keys.filter(k => k.active && k.member === id).sort((a,b) => b.created - a.created)[0];
+const personalLink = k => appLink().replace(/#.*$/, "") + "#k=" + k.k;
+async function makeKey(member, quiet, role){
   try{
-    if(on) await db.doc("editors/"+id).set({name:r.name||"", email:r.email||"", member:r.m||"", by:authUser.uid, at:today()});
-    await db.doc("requests/"+id).delete();
-    toast(on ? `Đã cấp quyền cho ${r.name||r.email}` : "Đã từ chối");
-  }catch(e){ werr(e); }
+    const m = mem(member), k = await db.call({op:"addKey", member:member||"", role:role||"member", note: m ? mlabel(m) : (role === "admin" ? "Quản trị" : "")});
+    ADM.keys.push({...k, created:Date.now()}); if(!quiet) toast("Đã tạo link riêng"); schedule();
+    if(dlg.open && dlg.dataset.k === "acc") accountDlg();
+    return k;
+  }catch(e){ werr(e); return null; }
 }
-function revokeAcc(id){
-  const e = ADM.editors[id] || {};
-  ask(`Thu hồi quyền ghi của ${e.name||e.email||"tài khoản này"}? Họ vẫn xem được trang công khai.`, async () => {
-    try{ await db.doc("editors/"+id).delete(); if(ADM.admins[id]) await db.doc("admins/"+id).delete(); toast("Đã thu hồi"); }catch(err){ werr(err); }
+function revokeKey(k){
+  const x = ADM.keys.find(y => y.k === k) || {};
+  ask(`Thu hồi link riêng của ${x.member && mem(x.member) ? mlabel(mem(x.member)) : x.note || "người này"}? Link cũ sẽ chỉ còn xem được trang công khai.`, async () => {
+    try{ await db.call({op:"revokeKey", k}); x.active = false; toast("Đã thu hồi"); accountDlg(); }catch(e){ werr(e); }
   });
 }
-async function toggleAdmin(id){
-  try{ ADM.admins[id] ? await db.doc("admins/"+id).delete() : await db.doc("admins/"+id).set({name:(ADM.editors[id]||{}).name||"", at:today()}); }catch(e){ werr(e); }
+async function useKey(k){
+  KEY = (k||"").trim(); try{ KEY ? localStorage.setItem(KEY_LS, KEY) : localStorage.removeItem(KEY_LS); }catch(e){}
+  Object.assign(acc, {role:"", member:"", note:"", checked:false}); ADM.keys = [];
+  await db.reset(); await whoami();
+  if(KEY && acc.role) toast(acc.role === "admin" ? "Đã vào với quyền quản trị" : "Đã vào hội");
 }
 function accountDlg(){
   if(!WEB) return;
-  if(!authUser){
-    openDlg(`<h3>Đăng nhập</h3>
-      <div class="muted" style="font-size:13px">Không cần đăng nhập vẫn xem được lịch, xếp hạng, quỹ. Đăng nhập để ghi dữ liệu (tham gia buổi chơi, nhập tỉ số, đóng quỹ…) sau khi được cấp quyền.</div>
-      <div class="act" style="flex-wrap:wrap;justify-content:flex-start"><button type="button" class="btn" onclick="signInGoogle()">Đăng nhập Google</button>
-      <button type="button" class="btn sec" onclick="emailLinkDlg()">Đăng nhập bằng email</button></div>
-      <div class="act"><button class="btn sec" value="x">Đóng</button></div>`);
+  let h;
+  if(!acc.role){
+    h = `<h3>Thành viên hội</h3>
+      <div class="muted" style="font-size:13px">Không cần đăng nhập. Mỗi thành viên có một <b>link riêng</b> do Ban điều hành gửi qua Zalo – mở link đó một lần là máy nhớ luôn. Chưa có link? Nhắn Ban điều hành, hoặc đăng ký ở form <b>Thành viên mới</b>.</div>
+      <label>Hoặc nhập mã trong link (phần sau #k=)</label><input name="key" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="VD: k7m2…">
+      <div class="act"><button class="btn sec" value="x" formnovalidate>Đóng</button><button class="btn" value="ok">Vào hội</button></div>`;
+    openDlg(h, fd => { const k = (fd.get("key")||"").replace(/^.*#k=/, "").trim(); if(!k) return false; useKey(k).then(() => { if(!acc.role) toast("Mã không đúng hoặc đã bị thu hồi"); }); return false; });
     dlg.dataset.k = "acc"; return;
   }
-  const u = authUser, role = isOwnerAcc() ? "Chủ app" : acc.admin ? "Quản trị" : acc.editor ? "Được ghi dữ liệu" : acc.req ? "Đang chờ cấp quyền" : "Chỉ xem";
-  let h = `<h3>Tài khoản</h3><div class="card" style="margin:0 0 8px"><b>${esc(u.displayName||u.email||"")}</b><div class="muted" style="font-size:13px">${esc(u.email||"")} · <b>${role}</b></div></div>`;
-  if(acc.owner === "") h += `<div class="banner" style="margin:0 0 8px">App chưa có chủ. Người quản lý kỹ thuật của hội bấm nhận quyền (chỉ một lần).</div><button type="button" class="btn" onclick="claimOwner()">Nhận quyền chủ app</button>`;
-  else if(!canWriteAcc()) h += acc.req ? `<div class="muted" style="font-size:13px">Đã gửi yêu cầu ngày ${fmtDate(acc.req.at)}${acc.req.name?` với tên <b>${esc(acc.req.name)}</b>`:""}. Nhắn Ban điều hành để được duyệt nhanh.</div>`
-    : `<label>Bạn là ai trong hội?</label><select name="m"><option value="">— chọn số / tên —</option>${S.members.filter(m=>m.active!==false).sort(byNo).map(m=>`<option value="${m.id}" ${m.id===ME?"selected":""}>${esc(mlabel(m))}</option>`).join("")}</select>
-       <div class="muted" style="font-size:12px;margin-top:4px">Người mới chưa có tên: dùng form <b>Thành viên mới</b> ở trang Tổng quan.</div>
-       <div class="act" style="justify-content:flex-start"><button class="btn" value="ok">Xin quyền ghi dữ liệu</button></div>`;
-  if(isAdminAcc()){
-    const rq = Object.values(ADM.requests), ed = Object.values(ADM.editors);
-    h += `<h3 style="margin-top:14px">Yêu cầu cấp quyền (${rq.length})</h3>` + (rq.length ? rq.map(r => `<div class="row" style="display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)"><div style="flex:1;min-width:0"><b>${esc(r.name||"(chưa ghi tên)")}</b><div class="muted" style="font-size:12px;overflow-wrap:anywhere">${esc(r.email)} · ${fmtDate(r.at)}</div></div><button type="button" class="btn sm" onclick="grantAcc('${r.id}',1)">Cấp</button><button type="button" class="btn sm sec" onclick="grantAcc('${r.id}',0)">Từ chối</button></div>`).join("") : `<div class="muted" style="font-size:13px">Không có</div>`);
-    h += `<h3 style="margin-top:14px">Tài khoản được ghi (${ed.length})</h3>` + ed.map(e => { const own = e.id === acc.owner;
-      return `<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)"><div style="flex:1;min-width:0"><b>${esc(e.name||"—")}</b>${own?` <span class="tag">Chủ app</span>`:ADM.admins[e.id]?` <span class="tag">Quản trị</span>`:""}<div class="muted" style="font-size:12px;overflow-wrap:anywhere">${esc(e.email||"")}</div></div>${own?"":`${isOwnerAcc()?`<button type="button" class="btn sm sec" onclick="toggleAdmin('${e.id}')">${ADM.admins[e.id]?"Bỏ QT":"Quản trị"}</button>`:""}<button type="button" class="btn sm danger" onclick="revokeAcc('${e.id}')">Thu hồi</button>`}</div>`; }).join("");
+  const me = mem(acc.member);
+  h = `<h3>Thành viên hội</h3><div class="card" style="margin:0 0 8px"><b>${me ? esc(mlabel(me)) : esc(acc.note || "Quản trị")}</b><div class="muted" style="font-size:13px">${acc.role === "admin" ? "Quản trị: tạo / thu hồi link riêng" : "Được ghi dữ liệu"} · link riêng đã lưu trên máy này</div></div>`;
+  if(acc.role === "admin"){
+    const act = active(), withKey = act.filter(m => keyOf(m.id)), noKey = act.filter(m => !keyOf(m.id));
+    h += `<h3 style="margin-top:14px">Link riêng của thành viên (${withKey.length}/${act.length})</h3>
+      <div class="muted" style="font-size:12px;margin-bottom:6px">Gửi link qua Zalo cho từng người. Mất máy hoặc rời hội thì thu hồi, tạo link mới.</div>` +
+      act.map(m => { const k = keyOf(m.id);
+        return `<div style="display:flex;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)"><div style="flex:1;min-width:0"><b>${esc(mlabel(m))}</b>${roleOf(m.role)?` <span class="tag">${esc(roleOf(m.role))}</span>`:""}</div>
+          ${k ? `<button type="button" class="btn sm zalo" onclick="inviteDlg('${m.id}')">Gửi</button><button type="button" class="btn sm danger" onclick="revokeKey('${k.k}')">Thu hồi</button>`
+              : `<button type="button" class="btn sm" onclick="makeKey('${m.id}').then(k=>k&&inviteDlg('${m.id}'))">Tạo link</button>`}</div>`; }).join("") +
+      (noKey.length > 1 ? `<div class="act" style="justify-content:flex-start"><button type="button" class="btn sm sec" onclick="makeAllKeys()">Tạo link cho ${noKey.length} người chưa có</button></div>` : "");
+    const admins = ADM.keys.filter(k => k.active && k.role === "admin");
+    h += `<h3 style="margin-top:14px">Link quản trị (${admins.length})</h3>` + admins.map(k => `<div style="display:flex;gap:6px;align-items:center;padding:4px 0"><div style="flex:1">${esc(k.member && mem(k.member) ? mlabel(mem(k.member)) : k.note || "Quản trị")}${k.k === KEY ? ` <span class="tag">máy này</span>` : ""}</div>${k.k === KEY ? "" : `<button type="button" class="btn sm danger" onclick="revokeKey('${k.k}')">Thu hồi</button>`}</div>`).join("") +
+      `<div class="act" style="justify-content:flex-start"><select name="adm" style="flex:1"><option value="">— cấp quyền quản trị cho —</option>${act.map(m => `<option value="${m.id}">${esc(mlabel(m))}</option>`).join("")}</select><button type="button" class="btn sm sec" onclick="const v=this.form.adm.value;if(v)makeKey(v,false,'admin').then(k=>k&&copy(personalLink(k)))">Tạo & sao chép</button></div>`;
   }
-  h += `<div class="act"><button type="button" class="btn sec" onclick="fbAuth.signOut();dlg.close()">Đăng xuất</button><button class="btn sec" value="x" formnovalidate>Đóng</button></div>`;
-  openDlg(h, fd => { requestAccess(fd); return false; });
-  dlg.dataset.k = "acc";
+  h += `<div class="act"><button type="button" class="btn sec" onclick="ask('Gỡ link riêng khỏi máy này? Muốn vào lại phải mở link Ban điều hành gửi.', () => { useKey(''); dlg.close(); })">Gỡ khỏi máy này</button><button class="btn sec" value="x" formnovalidate>Đóng</button></div>`;
+  openDlg(h); dlg.dataset.k = "acc";
+}
+async function makeAllKeys(){
+  const list = active().filter(m => !keyOf(m.id));
+  toast(`Đang tạo ${list.length} link…`);
+  for(const m of list) await makeKey(m.id, true);
+  toast(`Đã tạo ${list.length} link – bấm "Gửi" từng người`);
 }
 
 /* ============ CÀI ĐẶT / SAO LƯU ============ */
@@ -1997,6 +1991,11 @@ function importDump(d){
   const ps = Object.keys(d.docs).filter(p => /^[a-z]+\/[^/]+$/.test(p) && !/^(club\/owner$|(admins|editors|requests)\/)/.test(p));
   ask(`Nhập "${d.name||"hội"}" (${ps.length} mục, xuất lúc ${new Date(d.at).toLocaleString("vi-VN")}) vào dữ liệu chung? Mục trùng sẽ được ghi đè.`, async () => {
     dlg.open && dlg.close(); toast("Đang nhập…"); let n = 0, bad = 0;
+    if(WEB){ // Google Sheets: ghi hàng loạt một lần (cần link quản trị)
+      try{ const r = await db.call({op:"bulk", ops: ps.map(p => ({path:p, data:d.docs[p]}))}); await db.pull(); toast(`Đã nhập ${r.n} mục`); }
+      catch(e){ werr(e); }
+      return;
+    }
     for(const p of ps){ try{ await db.doc(p).set(d.docs[p]); n++; if(n % 25 === 0) toast(`Đang nhập… ${n}/${ps.length}`); }catch(e){ bad++; if(bad === 1) werr(e); } }
     toast(bad ? `Đã nhập ${n}/${ps.length} mục, lỗi ${bad}` : `Đã nhập ${n} mục`);
   });

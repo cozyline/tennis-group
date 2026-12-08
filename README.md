@@ -2,10 +2,10 @@
 
 App quản lý hội tennis phong trào (12–16 thành viên cố định + vãng lai). Một file `index.html` chạy được ở hai nơi. Mọi thành viên mở cùng một link, dữ liệu lưu chung và cập nhật tức thì.
 
-- **Bản web/điện thoại** (cài lên màn hình chính được, dữ liệu trên Firebase): https://cozyline.github.io/tennis-group/. Cách bật: [HUONG-DAN-FIREBASE.md](HUONG-DAN-FIREBASE.md).
+- **Bản web/điện thoại** (cài lên màn hình chính được, dữ liệu trong Google Sheets của hội): https://cozyline.github.io/tennis-group/. Cách bật: [HUONG-DAN-GOOGLE-SHEETS.md](HUONG-DAN-GOOGLE-SHEETS.md).
 - **Bản claude.ai** (artifact): https://claude.ai/artifact/JLfzTMwLiYeUKD29tFydHz
 
-App tự nhận biết đang chạy ở đâu: có `window.claude` thì dùng db của artifact, không có thì đọc `firebase-config.js` và dùng Firestore. Cả hai có cùng kiểu API (`collection().onSnapshot`, `doc().set/delete`).
+App tự nhận biết đang chạy ở đâu: có `window.claude` thì dùng db của artifact, không có thì đọc `sheets-config.js` và dùng Google Sheets qua Apps Script (`apps-script/Code.gs`). Cả hai có cùng kiểu API (`collection().onSnapshot`, `doc().set/delete`). Bản Sheets đồng bộ bằng cách hỏi máy chủ mỗi 15 giây, có bộ nhớ đệm trên máy.
 - Giao diện tiếng Việt, tối ưu điện thoại, có chế độ tối, tông Grand Slam sân cứng.
 
 ## Tính năng
@@ -29,13 +29,13 @@ App tự nhận biết đang chạy ở đâu: có `window.claude` thì dùng db
 ```
 index.html          app (HTML + CSS + JS, không cần build)
 capabilities.json   khai báo quyền db của artifact (bản claude.ai)
-firebase-config.js  cấu hình Firebase (bản web) – không phải mật khẩu
-firestore.rules     quy tắc bảo mật Firestore (bản web)
+sheets-config.js    địa chỉ Apps Script của Google Sheets hội (bản web)
+apps-script/Code.gs cầu nối Google Sheets ↔ app: lưu dữ liệu, link riêng (key) của thành viên, quyền đọc/ghi
 manifest.webmanifest, icon-*.png   cài lên điện thoại
 tests/mock.js       db giả lập trong bộ nhớ để chạy thử bản claude.ai
 tests/smoke.js      kiểm thử Playwright bản claude.ai (điện thoại + máy tính, sáng + tối)
-tests/rules.mjs     kiểm thử 33 tình huống quyền của firestore.rules
-tests/web.js        kiểm thử bản web trên trình duyệt với máy giả lập Firebase (đăng nhập, cấp quyền, duyệt đơn)
+tests/fake-gas.js   chạy chính Code.gs trong Node với Google Sheets giả lập
+tests/web.js        kiểm thử bản web: khách, link quản trị, link riêng thành viên, duyệt đơn, thu hồi, nhập dữ liệu
 ```
 
 ## Dữ liệu (db của artifact)
@@ -55,7 +55,7 @@ Mỗi lượt đăng ký/xác nhận/đóng phí là một document riêng để
 
 ## Quyền
 
-Bản web: khách xem trang công khai; đăng nhập (Google/email) rồi được **chủ app/quản trị** cấp quyền ghi; người mới gửi đơn khi đã đăng nhập thì được cấp quyền tự động lúc Chủ tịch duyệt. Chi tiết: bảng trong [HUONG-DAN-FIREBASE.md](HUONG-DAN-FIREBASE.md).
+Bản web: khách (link chung) xem trang công khai và gửi được đơn gia nhập. Thành viên mở **link riêng** (`#k=…`, tạo trong 👤) thì được ghi và thấy SĐT; app tự nhận ra số thứ tự. **Quản trị** tạo, gửi, thu hồi link riêng. Chủ tịch duyệt đơn bằng link quản trị thì người mới tự có link. Chi tiết: [HUONG-DAN-GOOGLE-SHEETS.md](HUONG-DAN-GOOGLE-SHEETS.md).
 
 Vai trò trong hội (cả hai bản):
 
@@ -67,7 +67,7 @@ Vai trò trong hội (cả hai bản):
 
 ## Phát hành
 
-- **Bản web:** GitHub Pages phục vụ thẳng repo này (nhánh `main`, thư mục gốc). Đẩy lên `main` thì khoảng 1–2 phút sau app tự cập nhật. Đổi `firestore.rules` thì dán lại vào Firebase Console.
+- **Bản web:** GitHub Pages phục vụ thẳng repo này (nhánh `main`, thư mục gốc). Đẩy lên `main` thì khoảng 1–2 phút sau app tự cập nhật. Sửa `apps-script/Code.gs` thì dán lại vào Apps Script và triển khai phiên bản mới (URL giữ nguyên).
 - **Bản claude.ai:** artifact `Tennis Group` (slug `8c6a8485-35e6-4ccf-9050-f880c39e1be9`) – phát hành lại `index.html`; nếu đổi quyền db thì khai báo `capabilities.json` trước.
 
 ## Chạy thử
@@ -75,6 +75,5 @@ Vai trò trong hội (cả hai bản):
 ```bash
 npm install && npx playwright install chromium
 npm test             # bản claude.ai
-npm run test:rules   # quy tắc bảo mật (cần Java)
-npm run test:web     # bản web với máy giả lập Firebase (cần Java)
+npm run test:web     # bản web với Google Sheets giả lập (chạy chính Code.gs)
 ```
