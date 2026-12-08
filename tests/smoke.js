@@ -63,6 +63,19 @@ const check = (ok, msg) => { console.log((ok ? "✓ " : "✗ ") + msg); if(!ok) 
       const id = jk.split("/")[1];
       check(store["members/"+id] && !("phone" in store["members/"+id]) && store["contacts/"+id].phone === "0912345678", "duyệt: SĐT lưu riêng ở contacts");
       check(store["members/"+id].no === 13, "duyệt: thành viên mới nhận số thứ tự kế tiếp (13)");
+      // A + B: số mong muốn, tạo đủ suất còn thiếu, người mới nhận suất trống
+      await p.evaluate(() => { const d = document.querySelector("dialog[open]"); d && d.close(); });
+      await p.evaluate(() => W("club/info", {...C.club, target:15})); await p.waitForTimeout(150);
+      await p.evaluate(() => go("members")); await p.waitForTimeout(100);
+      check(/Hội viên cố định: 13\/15/.test(await p.textContent("#view")) && /Còn thiếu 2/.test(await p.textContent("#view")), "hiện tiến độ 13/15, còn thiếu 2");
+      await p.click('button:text-is("Tạo đủ 2 suất còn thiếu")'); await p.waitForTimeout(300);
+      const slots = Object.entries(store).filter(([k, v]) => k.startsWith("members/") && v.slotAt).map(([k, v]) => v.no).sort();
+      check(slots.join(",") === "14,15", "tạo 2 suất Member 14, 15");
+      check(/Hội viên cố định: 15\/15/.test(await p.textContent("#view")), "đủ 15/15 sau khi tạo suất");
+      check(/Hội cần thêm 2 thành viên cố định/.test(await p.evaluate(() => recruitText("zl"))), "bài tuyển ghi cần thêm 2");
+      check((await p.$$eval("#topTabs button", b => b.map(x => x.textContent))).join("|") === "Trang chủ|Giới thiệu|Điều lệ|Quỹ", "hàng nút Trang chủ · Giới thiệu · Điều lệ · Quỹ");
+      await p.click('#topTabs button:text-is("Quỹ")'); await p.waitForTimeout(100);
+      check(await p.evaluate(() => tab) === "fund", "nút Quỹ mở trang Quỹ");
       // chọn số thứ tự rồi nhập tên
       await p.evaluate(() => { const d = document.querySelector("dialog[open]"); d && d.close(); setMe(null); go("home"); whoTab = "hoi"; render(); }); await p.waitForTimeout(100);
       await p.click('.chip:text-is("Member 12")'); await p.waitForTimeout(150);

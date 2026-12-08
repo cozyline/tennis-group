@@ -12,9 +12,11 @@ App tự nhận biết đang chạy ở đâu: có `window.claude` thì dùng db
 
 | Nhóm | Nội dung |
 |---|---|
+| **Thanh trên cùng** | Trang chủ · Giới thiệu · Điều lệ · Quỹ (luôn hiện dưới tên hội) |
 | **Giới thiệu** | 11 slide giới thiệu hội và hướng dẫn dùng app, xem được qua link công khai |
 | **Thành viên** | Bạn là ai (chọn tên), thành viên cố định / vãng lai, Ban điều hành và phân quyền, điểm trình 450–800 (cách tính nội bộ), đăng ký nghỉ (off) |
 | **Gia nhập** | Form tên, SĐT Zalo, giới tính, độ tuổi, kinh nghiệm, khảo sát 12 kỹ thuật (1–5) gợi ý trình; Ban điều hành cho ý kiến, Chủ tịch duyệt/phủ quyết; người xem công khai gửi đơn qua Zalo |
+| **Số hội viên cố định** | Cài đặt "Số hội viên cố định mong muốn" (hội tự đổi theo thời điểm); thẻ tiến độ n/mục tiêu, còn thiếu bao nhiêu, phí tháng dự kiến khi đủ người; **Thêm suất** tạo sẵn "Member N" để mời qua Zalo; người mới được duyệt tự vào suất trống |
 | **Tuyển thành viên** | Soạn bài quảng bá Facebook / Zalo / TikTok kèm link |
 | **Lịch chơi** | Lặp hàng tuần, đăng ký tham gia, điểm danh, vãng lai (mỗi thành viên giới thiệu 1 người/tháng, Chủ tịch duyệt), buổi trong 24h được làm nổi bật |
 | **Chia trận** | Ghép cặp ngẫu nhiên (hoặc cân bằng trình), đánh xong mới ghi tỉ số |

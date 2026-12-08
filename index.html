@@ -109,7 +109,11 @@ details table{margin-top:4px}
 @media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0}}
 .medal{width:26px;text-align:center;font-weight:700;color:var(--muted)}
 /* ===== Grand Slam hard-court theme ===== */
-#btnCharter,#btnIntro,#btnAcc{margin-right:6px}#btnAcc.on{background:var(--ball);color:#0b1d3f;font-weight:700}
+#btnAcc{margin-right:6px}
+header{flex-wrap:wrap;row-gap:8px}
+#topTabs{flex-basis:100%;display:flex;gap:6px}
+#topTabs button{flex:1;padding:6px 4px;white-space:nowrap}
+#topTabs button.on{background:var(--ball);color:#0b1d3f;border-color:var(--ball);font-weight:700}#btnAcc.on{background:var(--ball);color:#0b1d3f;font-weight:700}
 .deck{user-select:none}
 .slide{min-height:min(56vh,520px);border-radius:18px;padding:22px 20px;background:linear-gradient(160deg,#0b1d3f 0%,#163a7a 70%,#1f4fa3 100%);color:#fff;box-shadow:0 10px 30px rgba(11,29,63,.3);position:relative;overflow:hidden}
 .slide:after{content:"";position:absolute;right:-70px;bottom:-80px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f1fa5a,#c9d61f);opacity:.9;box-shadow:inset -14px -10px 0 rgba(0,0,0,.08);z-index:0}
@@ -222,18 +226,19 @@ dialog h3{font-family:"Barlow Condensed",sans-serif;font-size:24px}
 .toast{background:var(--navy);border:1px solid var(--ball)}
 input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--ball);outline-offset:1px}
 @media (prefers-reduced-motion:no-preference){.court{animation:rise .35s ease-out both}@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
-@media (max-width:440px){header{gap:6px;padding-left:12px;padding-right:12px}header button{padding:6px 8px;font-size:12px}#btnCharter,#btnIntro,#btnAcc{margin-right:0}header h1{font-size:20px}header .logo svg{width:26px;height:26px}}
+@media (max-width:440px){header{gap:6px;padding-left:12px;padding-right:12px}header button{padding:6px 8px;font-size:12px}#btnAcc{margin-right:0}header h1{font-size:20px}header .logo svg{width:26px;height:26px}}
 </style>
 </head>
 <body>
 <header>
   <div class="logo" aria-hidden="true"><svg viewBox="0 0 32 32" width="32" height="32"><circle cx="16" cy="16" r="15" fill="#e3f028"/><path d="M5 6c6 4 6 16 0 20M27 6c-6 4-6 16 0 20" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></div>
   <div class="ttl"><h1 id="clubName" title="Bấm để đổi tên hội">Tennis Group</h1><div class="status" id="status"></div></div>
-  <button id="btnIntro" onclick="slideIx=0;go('intro')">Giới thiệu</button><button id="btnCharter" onclick="go('charter')">Điều lệ</button><button id="btnAcc" hidden onclick="accountDlg()" title="Tài khoản" aria-label="Tài khoản">👤</button><button id="btnSettings" title="Cài đặt" aria-label="Cài đặt">⚙︎</button>
+  <button id="btnAcc" hidden onclick="accountDlg()" title="Tài khoản" aria-label="Tài khoản">👤</button><button id="btnSettings" title="Cài đặt" aria-label="Cài đặt">⚙︎</button>
+  <div id="topTabs"><button data-top="home" onclick="go('home')">Trang chủ</button><button id="btnIntro" data-top="intro" onclick="slideIx=0;go('intro')">Giới thiệu</button><button id="btnCharter" data-top="charter" onclick="go('charter')">Điều lệ</button><button data-top="fund" onclick="go('fund')">Quỹ</button></div>
 </header>
 <main id="view"></main>
 <nav id="nav">
-  <button data-tab="home"><span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></span>Tổng quan</button>
+  <button data-tab="home"><span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></span>Trang chủ</button>
   <button data-tab="members"><span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16 14.2c2.9.3 5 2.6 5 5.8"/></svg></span>Thành viên</button>
   <button data-tab="sessions"><span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>Lịch chơi</button>
   <button data-tab="pair"><span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M4 12h16M8 3v18M16 3v18M8 7.5h8M8 16.5h8"/></svg></span>Chia trận</button>
@@ -692,10 +697,14 @@ function approveJoin(id, on){
   const vs = votesOf(id), yes = vs.filter(v=>v.v==="yes").length, no = vs.length - yes;
   const cleanup = async () => { for(const v of vs) await D("jvotes/"+v.id); await D("joins/"+id); };
   if(!on) return ask(`Từ chối đơn của ${r.name}? (Ban điều hành: ${yes} đồng ý, ${no} không)`, cleanup);
-  if(r.type !== "vl" && active().filter(x=>!isGuestMem(x)).length >= (S.club.cap||16)) return toast(`Hội đã đủ ${S.club.cap||16} thành viên cố định`);
+  // người mới cố định nhận suất đang chờ (số nhỏ nhất) nếu suất đó chưa có dữ liệu gắn vào
+  const used = id => Object.values(C.rsvp).some(x => x.m === id) || Object.values(C.dues).some(x => x.m === id) || S.matches.some(x => [...x.a, ...x.b].includes(id));
+  const slot = r.type !== "vl" ? openSlots().filter(m => !used(m.id)).sort(byNo)[0] : null;
+  if(r.type !== "vl" && !slot && fixedMembers().length >= (S.club.cap||16)) return toast(`Hội đã đủ ${S.club.cap||16} thành viên cố định`);
   ask(`Duyệt ${r.name} vào hội? (Ban điều hành: ${yes} đồng ý, ${no} không)`, async () => {
-    const ok = await W("members/"+id, {no:nextNo(), name:r.name, phone:r.phone, gender:r.gender||"", age:r.age||"", exp:r.exp||"", skills:r.skills||{}, type:r.type, level:r.level||"550", role:"", active:true, joinAt:r.at, approvedAt:today(), approvedBy:ME||""});
+    const ok = await W("members/"+id, {no:slot ? mno(slot) : nextNo(), name:r.name, phone:r.phone, gender:r.gender||"", age:r.age||"", exp:r.exp||"", skills:r.skills||{}, type:r.type, level:r.level||"550", role:"", active:true, joinAt:r.at, approvedAt:today(), approvedBy:ME||""});
     if(!ok) return;
+    if(slot) await D("members/" + slot.id);
     if(isSheets() && acc.role === "admin") await makeKey(id, true);
     if(isFB() && r.uid) await db.doc("editors/"+r.uid).set({name:r.name, email:r.email||"", member:id, join:id, by:authUser ? authUser.uid : "", at:today()}).catch(() => toast("Chưa cấp được quyền ghi cho tài khoản này – nhờ chủ app cấp trong 👤"));
     await cleanup(); toast(`Đã duyệt ${r.name}`); setTimeout(()=>{ if(mem(id)) inviteDlg(id); }, 400);
@@ -982,7 +991,7 @@ function slides(){
         "Sao kê tài khoản công khai hàng tháng"])}`},
     {k:"Điều lệ", t:"Chơi vui, đúng luật hội", h:`${li(["Đọc đủ 10 điều ở nút <i>Điều lệ</i> trên đầu app",
         "Đóng phí đúng hạn · tôn trọng tỉ số và đồng đội · fair-play"])}
-      <div class="pills"><span onclick="go('charter')" style="cursor:pointer">📜 Xem Điều lệ</span>${readOnly?`<span onclick="whoTab='moi';go('home')" style="cursor:pointer">✍️ Đăng ký tham gia</span>`:`<span onclick="go('home')" style="cursor:pointer">🏠 Về tổng quan</span>`}</div>
+      <div class="pills"><span onclick="go('charter')" style="cursor:pointer">📜 Xem Điều lệ</span>${readOnly?`<span onclick="whoTab='moi';go('home')" style="cursor:pointer">✍️ Đăng ký tham gia</span>`:`<span onclick="go('home')" style="cursor:pointer">🏠 Về trang chủ</span>`}</div>
       ${S.club.hotline?`<p class="muted2">Liên hệ Zalo: ${esc(S.club.hotline)}</p>`:""}`}
   ];
 }
@@ -1000,7 +1009,7 @@ document.addEventListener("keydown", e => { if(tab !== "intro" || document.query
 
 function charter(){
   const c = S.charter, text = (c && c.text) || charterDefault(), canEdit = isPres() || !president();
-  return `<div class="toolbar"><button class="btn sm sec" onclick="go('home')">‹ Về tổng quan</button><span class="sp" style="flex:1"></span>
+  return `<div class="toolbar"><button class="btn sm sec" onclick="go('home')">‹ Về trang chủ</button><span class="sp" style="flex:1"></span>
     <button class="btn sm sec" onclick="copy(${esc(JSON.stringify(text))})">Gửi vào nhóm</button>${canEdit?`<button class="btn sm" onclick="editCharter()">Sửa</button>`:""}</div>
     <div class="card charter">${charterHtml(text)}
     <div class="muted" style="font-size:12px;margin-top:12px">${c && c.text ? `Cập nhật ${fmtDate(c.at)}${c.by?" bởi "+esc(mname(c.by)):""}.` : "Bản mẫu tự điền theo cài đặt hiện tại của hội."}</div></div>`;
@@ -1100,6 +1109,7 @@ document.querySelectorAll("#nav button").forEach(b => b.onclick = () => go(b.dat
 function render(){
   $("#clubName").textContent = S.club.name; document.title = S.club.name;
   document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.tab===tab));
+  document.querySelectorAll("#topTabs button").forEach(b => b.classList.toggle("on", b.dataset.top===tab));
   if(!ready && !S.members.length){ $("#view").innerHTML = `<div class="card empty">Đang tải dữ liệu của hội…</div>`; return; }
   const note = tab === "intro" ? "" : offline ? `<div class="banner">Chưa kết nối kho dữ liệu chung (chưa cài Firebase/Google Sheets hoặc mất mạng). Ở đây bạn chỉ xem giao diện.</div>`
     : readOnly ? `<div class="banner">Bạn đang xem trang công khai của hội. Muốn tham gia? Điền form <b>Thành viên mới</b> bên dưới. Thành viên trong hội: ${isFB() ? `<a href="#" onclick="accountDlg();return false">đăng nhập</a> rồi xin quyền ghi` : isSheets() ? `mở <a href="#" onclick="accountDlg();return false">link riêng</a> Ban điều hành gửi qua Zalo` : "nhờ Ban điều hành mời với quyền chỉnh sửa"}.</div>` : "";
@@ -1114,6 +1124,42 @@ function render(){
     if(focus){ const fe = [...nf.elements].find(e=>e.name===focus && e.type!=="radio"); fe && fe.focus(); } }
 }
 
+/* ============ SỐ HỘI VIÊN CỐ ĐỊNH MONG MUỐN & THÊM SUẤT ============ */
+const fixedMembers = () => active().filter(m => !isGuestMem(m));
+const targetNo = () => +S.club.target || 0;
+const isNewSlot = m => isPlaceholder(m) && !!m.slotAt;   // suất tạo bằng "Thêm suất", chưa có người nhận
+const openSlots = () => fixedMembers().filter(isNewSlot);
+const missingNo = () => Math.max(0, targetNo() - fixedMembers().length);
+const dueAt = n => (+S.club.fee||0) + (bud().balls && n ? Math.ceil(bud().balls / n / 5000) * 5000 : 0);
+function targetCard(inMembers){
+  const tg = targetNo(), n = fixedMembers().length, open = openSlots().length, miss = missingNo(), edit = !readOnly && isBoard(mem(ME));
+  if(!tg) return edit && inMembers ? `<div class="card muted" style="font-size:13px">Chưa đặt số hội viên cố định mong muốn – vào <a href="#" onclick="settings();return false">⚙︎ Cài đặt</a> để nhập.</div>` : "";
+  const pct = Math.min(100, Math.round(n / tg * 100));
+  return `<div class="card"><h2 style="font-size:16px">Hội viên cố định: ${n}/${tg}<span class="sp"></span>${miss ? `<span class="tag no">Còn thiếu ${miss}</span>` : n > tg ? `<span class="tag">Vượt ${n - tg}</span>` : `<span class="tag ok">Đủ</span>`}</h2>
+    <div style="height:8px;border-radius:6px;background:var(--line);overflow:hidden;margin:6px 0"><div style="height:100%;width:${pct}%;background:var(--ball)"></div></div>
+    <div class="muted" style="font-size:13px">${open ? `${open} suất đã tạo đang chờ người nhận (${openSlots().map(m => "số " + mno(m)).join(", ")}). ` : ""}${miss && bud().balls ? `Khi đủ ${tg} người: phí tháng ≈ ${money(dueAt(tg))}/người (hiện ${money(dueAt(n))}).` : ""}</div>
+    ${edit ? `<div class="toolbar" style="margin:8px 0 0">${miss ? `<button class="btn sm" onclick="addSlots(${miss})">Tạo đủ ${miss} suất còn thiếu</button>` : ""}<button class="btn sm sec" onclick="addSlotsDlg()">+ Thêm suất</button>${miss ? `<button class="btn sm sec" onclick="recruitDlg()">Tuyển thêm</button>` : ""}</div>` : ""}</div>`;
+}
+function addSlotsDlg(){
+  if(readOnly) return toast("Cần quyền ghi dữ liệu");
+  const room = Math.max(0, (S.club.cap||16) - fixedMembers().length);
+  openDlg(`<h3>Thêm suất thành viên cố định</h3>
+    <div class="muted" style="font-size:13px">Mỗi suất là một thành viên mới mang tên <b>Member N</b> (số thứ tự kế tiếp: từ ${nextNo()}). Gửi lời mời qua Zalo; người nhận mở app, chọn đúng số và tự nhập tên.</div>
+    <label>Số suất muốn thêm</label><input name="n" type="number" min="1" max="${room||1}" value="${Math.max(1, Math.min(room, missingNo() || 1))}" inputmode="numeric">
+    <div class="muted" style="font-size:12px;margin-top:4px">Còn tối đa ${room} suất (giới hạn "Tối đa mỗi buổi" ${S.club.cap||16} người).</div>
+    <div class="act"><button class="btn sec" value="x" formnovalidate>Huỷ</button><button class="btn" value="ok">Tạo suất</button></div>`,
+  fd => { const n = Math.round(+fd.get("n")||0); if(n < 1) return false; addSlots(n); });
+}
+async function addSlots(n){
+  const room = Math.max(0, (S.club.cap||16) - fixedMembers().length);
+  if(n > room){ toast(`Chỉ còn ${room} suất (tối đa ${S.club.cap||16} người)`); return; }
+  let no = nextNo(), made = 0;
+  for(let i = 0; i < n; i++, no++){
+    if(await W("members/" + uid(), {no, name:"Member " + no, role:"", type:"cd", level:"550", active:true, pending:false, slotAt:today()})) made++;
+    else break;
+  }
+  if(made){ toast(`Đã tạo ${made} suất – gửi lời mời qua Zalo`); go("members"); }
+}
 function home(){
   const f = fundTotals(), act = active(), up = unpaid(feeMonth());
   const next = S.sessions.filter(s=>s.date>=today() && sEnd(s) > Date.now()).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))[0];
@@ -1129,7 +1175,7 @@ function home(){
   const pend = pendingForMe();
   const pre = S.club.start && thisMonth() < S.club.start ? `<div class="card" style="border-left:4px solid var(--ball)"><b>App bắt đầu áp dụng từ 01/${S.club.start.slice(5)}/${S.club.start.slice(0,4)}</b><div class="muted" style="font-size:13px;margin-top:4px">Hội phí, quỹ, xếp hạng và tournament tính từ tháng ${+S.club.start.slice(5)}/${S.club.start.slice(0,4)}. Mời thành viên vào app trước qua Zalo.</div>${readOnly?"":`<div class="toolbar" style="margin:8px 0 0"><button class="btn sm zalo" onclick="inviteDlg()">Mời cả hội qua Zalo</button></div>`}</div>` : "";
   const introCta = readOnly ? `<div class="card" style="display:flex;align-items:center;gap:10px;cursor:pointer" onclick="slideIx=0;go('intro')"><div style="flex:1"><b>Giới thiệu ${esc(S.club.name)} & hướng dẫn dùng app</b><div class="muted" style="font-size:13px">11 slide · lịch chơi, chi phí, tournament, cách đăng ký</div></div><span class="btn sm">Xem</span></div>` : "";
-  return introCta + installCard() + pre + joinCard() + whoAmI() + (pend.length ? `<div class="card" style="border-left:4px solid var(--ball)"><h2 style="font-size:17px">Trận chờ bạn xác nhận<span class="sp"></span><button class="btn sm" onclick="go('matches')">Xem</button></h2>
+  return introCta + installCard() + pre + targetCard() + joinCard() + whoAmI() + (pend.length ? `<div class="card" style="border-left:4px solid var(--ball)"><h2 style="font-size:17px">Trận chờ bạn xác nhận<span class="sp"></span><button class="btn sm" onclick="go('matches')">Xem</button></h2>
     ${pend.slice(0,3).map(x=>`<div class="row"><div class="main"><b style="white-space:normal">${x.a.map(id=>esc(mname(id))).join(" & ")} vs ${x.b.map(id=>esc(mname(id))).join(" & ")}</b><small>Mã ${esc(x.code||"")} · ${fmtDate(x.date)}</small></div><b class="score-num" style="font-size:20px">${x.sa}–${x.sb}</b><button class="btn sm" onclick="confirmMatch('${x.id}')">Xác nhận</button></div>`).join("")}</div>` : "") + `
   <div class="grid">
     <div class="stat"><small>Thành viên cố định</small><b>${act.filter(m=>!isGuestMem(m)).length}</b>${act.some(isGuestMem)?`<small>+ ${act.filter(isGuestMem).length} vãng lai</small>`:""}</div>
@@ -1157,7 +1203,8 @@ function home(){
 function members(){
   const all = S.members.slice().sort((a,b)=>(b.active!==false)-(a.active!==false) || byNo(a,b));
   const n = active().length;
-  return `<h2>Thành viên <span class="tag">${n} đang sinh hoạt</span><span class="sp"></span><button class="btn sm sec" onclick="recruitDlg()">Tuyển thành viên</button><button class="btn sm zalo" onclick="inviteDlg()">Mời qua Zalo</button><button class="btn sm" onclick="editMember()">+ Thêm</button></h2>
+  return `<h2>Thành viên <span class="tag">${n} đang sinh hoạt</span><span class="sp"></span><button class="btn sm sec" onclick="recruitDlg()">Tuyển thành viên</button><button class="btn sm zalo" onclick="inviteDlg()">Mời qua Zalo</button><button class="btn sm sec" onclick="addSlotsDlg()">+ Thêm suất</button><button class="btn sm" onclick="editMember()">+ Thêm</button></h2>
+  ${targetCard(true)}
   ${tierTable()}
   ${n>20?`<div class="card muted" style="font-size:13px">Hội đang có hơn 20 thành viên – nhớ cân nhắc thêm sân hoặc chia ca.</div>`:""}
   <div class="card">${all.length ? all.map(m=>`
@@ -1165,7 +1212,7 @@ function members(){
       <div class="av">${mno(m) || esc(initials(m.name))}</div>
       <div class="main"><b>${esc(mlabel(m))}${m.role&&m.role!=="Vãng lai"?` <span class="tag">${esc(roleOf(m.role))}</span>`:""}${isGuestMem(m)&&m.role!=="Vãng lai"?` <span class="tag">Vãng lai</span>`:""}</b><small>${m.phone?"Zalo "+esc(m.phone):"Chưa có SĐT Zalo"}${profTxt(m)?" · "+esc(profTxt(m)):""}</small></div>
       ${m.active!==false?`<button class="btn sm ghost zl" title="Mời qua Zalo" onclick="event.stopPropagation();inviteDlg('${m.id}')">Zalo</button>`:""}
-      ${m.pending?`<span class="tag no">Chờ duyệt</span>`:m.active===false?`<span class="tag off">Tạm nghỉ</span>`:`${offNow(m.id)?`<span class="tag ${offInfo(offNow(m.id)).exempt?"ok":"no"}">Off đến ${fmtMonth(offNow(m.id).to).replace("Tháng ","T")}</span> `:""}<span class="tag">${pts(m.level)} · ${tierOf(pts(m.level)).short}</span>`}
+      ${isNewSlot(m)&&m.active!==false?`<span class="tag no">Suất mới chờ nhận</span>`:isPlaceholder(m)&&m.active!==false?`<span class="tag">Chưa nhập tên</span>`:m.pending?`<span class="tag no">Chờ duyệt</span>`:m.active===false?`<span class="tag off">Tạm nghỉ</span>`:`${offNow(m.id)?`<span class="tag ${offInfo(offNow(m.id)).exempt?"ok":"no"}">Off đến ${fmtMonth(offNow(m.id).to).replace("Tháng ","T")}</span> `:""}<span class="tag">${pts(m.level)} · ${tierOf(pts(m.level)).short}</span>`}
     </div>`).join("") : `<div class="empty">Chưa có thành viên nào.</div>`}</div>`;
 }
 
@@ -1716,13 +1763,13 @@ function delBtn(fn){ return `<button type="button" class="btn danger" style="mar
 
 /* ============ QUẢNG BÁ TUYỂN THÀNH VIÊN ============ */
 function recruitText(kind){
-  const b = bud(), days = b.days.map(d=>["CN","T2","T3","T4","T5","T6","T7"][d]).join(" & "), slots = Math.max(0, (S.club.cap||16) - active().filter(m=>!isGuestMem(m)).length);
+  const b = bud(), days = b.days.map(d=>["CN","T2","T3","T4","T5","T6","T7"][d]).join(" & "), slots = targetNo() ? missingNo() + openSlots().length : Math.max(0, (S.club.cap||16) - active().filter(m=>!isGuestMem(m)).length);
   const base = `🎾 ${S.club.name.toUpperCase()} TUYỂN THÀNH VIÊN 🎾
 📅 ${days} hàng tuần · 20:00–22:00 · ${b.courts} sân${S.club.place?` · 📍 ${S.club.place}`:""}
 👥 Trình phong trào 500–650, không khí vui vẻ, ghép cặp ngẫu nhiên mỗi buổi
 🏆 2 tournament/năm (tháng 6 & 12) có giải thưởng + liên hoan
 💰 Thành viên cố định ${money(due())}/tháng (đã gồm sân & banh) · Vãng lai ${money(S.club.guestFee)}/buổi
-${slots ? `🔥 Còn ${slots} suất thành viên cố định!` : "🔥 Nhận đăng ký vãng lai và danh sách chờ"}
+${slots ? `🔥 Hội cần thêm ${slots} thành viên cố định!` : "🔥 Nhận đăng ký vãng lai và danh sách chờ"}
 👉 Đăng ký tại: ${appLink()}
 (Mở link → xem slide "Giới thiệu" → tab "Thành viên mới" → điền thông tin → Ban điều hành duyệt)${S.club.hotline?`\n📞 Zalo: ${S.club.hotline}`:""}`;
   return kind === "fb" ? base + "\n#tennis #tennisphongtrao #tennisSaiGon #timbantennis"
@@ -2068,7 +2115,7 @@ function fbAccountDlg(){
   if(acc.owner === "") h += `<div class="banner" style="margin:0 0 8px">App chưa có chủ. Người quản lý kỹ thuật của hội bấm nhận quyền (chỉ một lần).</div><button type="button" class="btn" onclick="claimOwner()">Nhận quyền chủ app</button>`;
   else if(!canWriteAcc()) h += acc.req ? `<div class="muted" style="font-size:13px">Đã gửi yêu cầu ngày ${fmtDate(acc.req.at)}${acc.req.name?` với tên <b>${esc(acc.req.name)}</b>`:""}. Nhắn Ban điều hành để được duyệt nhanh.</div>`
     : `<label>Bạn là ai trong hội?</label><select name="m"><option value="">— chọn số / tên —</option>${S.members.filter(m=>m.active!==false).sort(byNo).map(m=>`<option value="${m.id}" ${m.id===ME?"selected":""}>${esc(mlabel(m))}</option>`).join("")}</select>
-       <div class="muted" style="font-size:12px;margin-top:4px">Người mới chưa có tên: dùng form <b>Thành viên mới</b> ở trang Tổng quan.</div>
+       <div class="muted" style="font-size:12px;margin-top:4px">Người mới chưa có tên: dùng form <b>Thành viên mới</b> ở Trang chủ.</div>
        <div class="act" style="justify-content:flex-start"><button class="btn" value="ok">Xin quyền ghi dữ liệu</button></div>`;
   if(isAdminAcc()){
     const rq = Object.values(ADM.requests), ed = Object.values(ADM.editors);
@@ -2094,7 +2141,9 @@ function settings(){
     <div><label>Số sân thường thuê</label><input name="courts" type="number" min="1" max="5" value="${S.club.courts}"></div></div>
     <div class="two"><div><label>Phí vãng lai (đ/buổi)</label><input name="guestFee" type="number" step="1000" min="0" value="${S.club.guestFee}"></div>
     <div><label>Tối đa mỗi buổi (người)</label><input name="cap" type="number" min="2" max="40" value="${S.club.cap}"></div></div>
-    <div class="two"><div><label>Hạn đóng phí (ngày trong tháng)</label><input name="dueDay" type="number" min="1" max="28" value="${dueDay()}"></div><div></div></div>
+    <div class="two"><div><label>Số hội viên cố định mong muốn</label><input name="target" type="number" min="0" max="40" inputmode="numeric" value="${S.club.target||""}" placeholder="VD: 14"></div>
+    <div><label>Hạn đóng phí (ngày trong tháng)</label><input name="dueDay" type="number" min="1" max="28" value="${dueDay()}"></div></div>
+    <div class="muted" style="font-size:12px;margin-top:4px">Hội quyết định số hội viên cố định tùy thời điểm (không vượt quá "Tối đa mỗi buổi"). App hiện tiến độ, số suất còn thiếu và cho tạo nhanh suất mới.</div>
     <h3 style="margin-top:18px">Tài khoản quỹ công khai</h3>
     <label>Ngân hàng & số tài khoản</label><input name="bank" placeholder="VD: Vietcombank 0123456789" value="${esc(S.club.bank||"")}">
     <label>Chủ tài khoản</label><input name="bankOwner" placeholder="VD: Nguyễn Văn A – Phó chủ tịch tài chính" value="${esc(S.club.bankOwner||"")}">
@@ -2108,7 +2157,9 @@ function settings(){
     <button type="button" class="btn danger sm" onclick="resetAll()">Xoá toàn bộ</button></div>
     <div class="act"><button class="btn sec" value="x" formnovalidate>Đóng</button><button class="btn" value="ok">Lưu</button></div>`,
   fd => {
-    const c = {name:fd.get("name").trim()||"Tennis Group", place:fd.get("place").trim(), fee:+fd.get("fee")||0, guestFee:+fd.get("guestFee")||0, cap:Math.max(2,+fd.get("cap")||16), courts:Math.max(1,Math.min(5,+fd.get("courts")||2)),
+    const cap0 = Math.max(2,+fd.get("cap")||16), tg = Math.max(0, Math.round(+fd.get("target")||0));
+    if(tg > cap0){ toast(`Số mong muốn (${tg}) lớn hơn tối đa mỗi buổi (${cap0})`); return false; }
+    const c = {target:tg, name:fd.get("name").trim()||"Tennis Group", place:fd.get("place").trim(), fee:+fd.get("fee")||0, guestFee:+fd.get("guestFee")||0, cap:Math.max(2,+fd.get("cap")||16), courts:Math.max(1,Math.min(5,+fd.get("courts")||2)),
       dueDay:Math.max(1,Math.min(28,+fd.get("dueDay")||5)), bank:fd.get("bank").trim(), bankOwner:fd.get("bankOwner").trim(),
       momo:fd.get("momo").trim(), hotline:normPhone(fd.get("hotline")), statement:/^https:\/\//.test(fd.get("statement").trim()) ? fd.get("statement").trim() : ""};
     pairState.courts = c.courts;

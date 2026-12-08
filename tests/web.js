@@ -22,6 +22,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const ctx = await browser.newContext({viewport:{width:390, height:844}});
     const p = await ctx.newPage(); p.errors = [];
     p.on("pageerror", e => p.errors.push(e.message));
+    await ctx.route("**/firebase-config.js", r => r.fulfill({body:"window.FIREBASE_CONFIG=null;", contentType:"text/javascript"}));
     await ctx.route("**/sheets-config.js", r => r.fulfill({body:`window.SHEETS_URL="${GAS}";window.SHEETS_POLL=800;`, contentType:"text/javascript"}));
     await p.goto(APP + hash); await sleep(1500);
     return p;
