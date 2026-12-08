@@ -115,6 +115,8 @@ header{flex-wrap:wrap;row-gap:8px}
 #topTabs button{flex:1 1 auto;padding:6px 3px;white-space:nowrap;font-size:13px}#btnInstall{flex:0 0 auto!important}#btnInstall[hidden]{display:none}
 #topTabs button.on{background:var(--ball);color:#0b1d3f;border-color:var(--ball);font-weight:700}#btnAcc.on{background:var(--ball);color:#0b1d3f;font-weight:700}
 .deck{user-select:none}
+.vcard{padding:10px}.vcard .tabs{margin:0 0 10px}.vcard .tabs button{font-size:13px;padding:7px 6px}.vcard .tabs small{font-weight:500;opacity:.75}
+.vcard video{display:block;width:100%;max-width:400px;max-height:72vh;aspect-ratio:9/16;margin:0 auto;background:#0b1d3f;border-radius:12px;object-fit:contain}
 .slide{min-height:min(56vh,520px);border-radius:18px;padding:22px 20px;background:linear-gradient(160deg,#0b1d3f 0%,#163a7a 70%,#1f4fa3 100%);color:#fff;box-shadow:0 10px 30px rgba(11,29,63,.3);position:relative;overflow:hidden}
 .slide:after{content:"";position:absolute;right:-70px;bottom:-80px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f1fa5a,#c9d61f);opacity:.9;box-shadow:inset -14px -10px 0 rgba(0,0,0,.08);z-index:0}
 .slide.cover{display:flex;flex-direction:column;justify-content:center}
@@ -996,9 +998,19 @@ function slides(){
   ];
 }
 const short2 = n => n >= 1e6 ? (n/1e6).toLocaleString("vi-VN",{maximumFractionDigits:1}) + "tr" : Math.round(n/1000) + "k";
+/* Video giới thiệu & hướng dẫn (file trong thư mục video/ của bản web) */
+const VIDEOS = [["gioi-thieu", "Giới thiệu hội", "1:26"], ["huong-dan", "Hướng dẫn dùng app", "2:04"]];
+let vidSel = "gioi-thieu";
+const videoBase = () => BACKEND === "claude" ? "https://cozyline.github.io/tennis-group/video/" : "video/";
+function videoCard(){
+  const src = videoBase() + vidSel;
+  return `<div class="card vcard"><div class="tabs">${VIDEOS.map(([k, l, d]) => `<button class="${vidSel === k ? "on" : ""}" onclick="vidSel='${k}';render()">▶ ${l} <small>${d}</small></button>`).join("")}</div>
+    <video id="vplayer" data-src="${src}" src="${src}.mp4" poster="${src}.jpg" controls playsinline preload="none"></video>
+    <div class="muted" style="font-size:12px;margin-top:6px;text-align:center">Không xem được? <a href="${src}.mp4" target="_blank" rel="noopener">Mở video</a> · <a href="#" onclick="copy(new URL('${src}.mp4', location.href).href);return false">Sao chép link gửi Zalo</a></div></div>`;
+}
 function intro(){
   const sl = slides(); slideIx = Math.max(0, Math.min(sl.length-1, slideIx)); const x = sl[slideIx];
-  return `<div class="deck" ontouchstart="tsx=event.touches[0].clientX" ontouchend="if(tsx!=null){const d=event.changedTouches[0].clientX-tsx; tsx=null; if(Math.abs(d)>40) slideGo(d<0?1:-1);}">
+  return videoCard() + `<div class="deck" ontouchstart="tsx=event.touches[0].clientX" ontouchend="if(tsx!=null){const d=event.changedTouches[0].clientX-tsx; tsx=null; if(Math.abs(d)>40) slideGo(d<0?1:-1);}">
     <div class="slide${x.cover?" cover":""}"><div class="kick">${x.k} · ${slideIx+1}/${sl.length}</div><h1>${x.t}</h1><div class="sb">${x.h}</div></div>
     <div class="dnav"><button class="btn sec sm" onclick="slideGo(-1)" ${slideIx?"":"disabled"}>‹ Trước</button>
       <div class="dots">${sl.map((_,i)=>`<i class="${i===slideIx?"on":""}" onclick="slideIx=${i};render()"></i>`).join("")}</div>
@@ -1118,7 +1130,10 @@ function render(){
   // giữ nội dung đang gõ trong form đăng ký khi dữ liệu chung cập nhật
   const jf = $("#joinForm"), keep = jf ? [...jf.elements].filter(e=>e.name).map(e=>[e.name, e.type==="radio"?(e.checked?e.value:null):e.value]) : null;
   const focus = document.activeElement && document.activeElement.form === jf ? document.activeElement.name : null;
+  const vp = $("#vplayer");
+  if(vp && (document.fullscreenElement || document.webkitFullscreenElement)) return;   // đang xem toàn màn hình: không vẽ lại
   $("#view").innerHTML = note + v;
+  const ph = $("#vplayer"); if(vp && ph && ph.dataset.src === vp.dataset.src) ph.replaceWith(vp);
   const nf = $("#joinForm");
   if(nf && keep){ for(const [n, val] of keep){ if(val == null) continue; const els = [...nf.elements].filter(e=>e.name===n);
       els.forEach(e => e.type==="radio" ? (e.checked = e.value===val) : (e.value = val)); }
@@ -1175,7 +1190,7 @@ function home(){
     </div>`;
   const pend = pendingForMe();
   const pre = S.club.start && thisMonth() < S.club.start ? `<div class="card" style="border-left:4px solid var(--ball)"><b>App bắt đầu áp dụng từ 01/${S.club.start.slice(5)}/${S.club.start.slice(0,4)}</b><div class="muted" style="font-size:13px;margin-top:4px">Hội phí, quỹ, xếp hạng và tournament tính từ tháng ${+S.club.start.slice(5)}/${S.club.start.slice(0,4)}. Mời thành viên vào app trước qua Zalo.</div>${readOnly?"":`<div class="toolbar" style="margin:8px 0 0"><button class="btn sm zalo" onclick="inviteDlg()">Mời cả hội qua Zalo</button></div>`}</div>` : "";
-  const introCta = readOnly ? `<div class="card" style="display:flex;align-items:center;gap:10px;cursor:pointer" onclick="slideIx=0;go('intro')"><div style="flex:1"><b>Giới thiệu ${esc(S.club.name)} & hướng dẫn dùng app</b><div class="muted" style="font-size:13px">11 slide · lịch chơi, chi phí, tournament, cách đăng ký</div></div><span class="btn sm">Xem</span></div>` : "";
+  const introCta = readOnly ? `<div class="card" style="display:flex;align-items:center;gap:10px;cursor:pointer" onclick="slideIx=0;go('intro')"><div style="flex:1"><b>Giới thiệu ${esc(S.club.name)} & hướng dẫn dùng app</b><div class="muted" style="font-size:13px">▶ Video 1 phút + 11 slide · lịch chơi, chi phí, tournament, cách đăng ký</div></div><span class="btn sm">Xem</span></div>` : "";
   return introCta + installCard() + pre + targetCard() + joinCard() + whoAmI() + (pend.length ? `<div class="card" style="border-left:4px solid var(--ball)"><h2 style="font-size:17px">Trận chờ bạn xác nhận<span class="sp"></span><button class="btn sm" onclick="go('matches')">Xem</button></h2>
     ${pend.slice(0,3).map(x=>`<div class="row"><div class="main"><b style="white-space:normal">${x.a.map(id=>esc(mname(id))).join(" & ")} vs ${x.b.map(id=>esc(mname(id))).join(" & ")}</b><small>Mã ${esc(x.code||"")} · ${fmtDate(x.date)}</small></div><b class="score-num" style="font-size:20px">${x.sa}–${x.sb}</b><button class="btn sm" onclick="confirmMatch('${x.id}')">Xác nhận</button></div>`).join("")}</div>` : "") + `
   <div class="grid">
@@ -1946,7 +1961,7 @@ const WEB_URL = "https://cozyline.github.io/tennis-group/";
 function installApp(){
   if(WEB && installEvt){ installEvt.prompt(); installEvt.userChoice.then(()=>{ installEvt = null; schedule(); }); return; }
   const ua = navigator.userAgent, ios = /iphone|ipad|ipod/i.test(ua) || (/macintosh/i.test(ua) && navigator.maxTouchPoints > 1), android = /android/i.test(ua);
-  const link = WEB ? location.origin + location.pathname : WEB_URL;
+  const link = WEB ? appLink() : WEB_URL;
   const steps = [
     [ios, "📱 iPhone / iPad", `Mở link trong <b>Safari</b> → bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên lên) → kéo xuống chọn <b>Thêm vào MH chính</b> → <b>Thêm</b>.`],
     [android, "🤖 Android", `Mở link trong <b>Chrome</b> → bấm <b>⋮</b> (góc trên phải) → <b>Thêm vào màn hình chính</b> hoặc <b>Cài đặt ứng dụng</b> → <b>Cài đặt</b>.`],

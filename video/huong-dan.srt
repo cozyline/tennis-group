@@ -1,0 +1,75 @@
+1
+00:00:00,000 --> 00:00:04,208
+App Tennis Group. Cài app · đăng nhập · đăng ký buổi chơi ghi tỉ số · xác nhận · đóng quỹ
+
+2
+00:00:04,536 --> 00:00:10,389
+Mở link hội mà Ban điều hành gửi qua Zalo. Chưa đăng nhập vẫn xem được lịch, xếp hạng, quỹ.
+
+3
+00:00:10,413 --> 00:00:14,614
+Bấm 📲 Cài app để đưa app ra màn hình chính – lần sau mở nhanh như app thường.
+
+4
+00:00:14,619 --> 00:00:22,216
+iPhone: Safari → nút Chia sẻ → Thêm vào MH chính. Android: Chrome → ⋮ → Cài đặt ứng dụng.
+
+5
+00:00:22,219 --> 00:00:27,868
+Bấm 👤 → Đăng nhập Google (hoặc email). Chỉ cần làm một lần trên mỗi máy.
+
+6
+00:00:27,871 --> 00:00:34,792
+Chọn số thứ tự của bạn (Ban điều hành đã báo trước), rồi bấm Xin quyền ghi dữ liệu.
+
+7
+00:00:34,800 --> 00:00:41,559
+Ban điều hành bấm Cấp quyền là xong – bạn được đăng ký buổi, ghi tỉ số…
+
+8
+00:00:41,561 --> 00:00:47,622
+Lần đầu dùng: nhập tên của bạn để cả hội nhận ra.
+
+9
+00:00:47,630 --> 00:00:56,158
+Xong! Trang chủ giờ hiện buổi chơi sắp tới, trận chờ xác nhận và phí tháng của bạn.
+
+10
+00:00:56,160 --> 00:01:06,038
+Tab Lịch chơi: bấm Tôi tham gia ở buổi bạn đi. Bận thì bấm lại để huỷ.
+
+11
+00:01:06,044 --> 00:01:12,792
+Đến sân: Ban tổ chức chọn người có mặt, bấm Chia trận. Cả hội xem cặp đấu ngay trên app.
+
+12
+00:01:12,796 --> 00:01:16,048
+Đánh xong: bấm Đánh xong · Ghi tỉ số ở sân của mình.
+
+13
+00:01:16,064 --> 00:01:28,334
+Nhập số game của hai đội (VD 6–4) rồi bấm Lưu.
+
+14
+00:01:28,338 --> 00:01:36,220
+Trận người khác ghi có tên bạn: kiểm tra tỉ số, bấm Xác nhận. Đủ người xác nhận thì trận mới được tính điểm.
+
+15
+00:01:36,223 --> 00:01:42,800
+Bảng xếp hạng tự cập nhật: thắng 3 điểm, hoà 1, thua 0. Cuối kỳ dùng để xếp cặp tournament.
+
+16
+00:01:42,803 --> 00:01:48,446
+Tab Quỹ: phí tháng, số dư, các khoản thu – chi. Minh bạch cho cả hội.
+
+17
+00:01:48,449 --> 00:01:55,656
+Đóng phí: chuyển khoản theo tài khoản quỹ. Thủ quỹ đánh dấu đã nhận, app tự cập nhật.
+
+18
+00:01:55,659 --> 00:01:59,459
+Thắc mắc về nội quy, phí, cách tính điểm? Xem Điều lệ ở hàng nút trên cùng.
+
+19
+00:01:59,477 --> 00:02:03,977
+Chúc cả hội chơi vui. Cần hỗ trợ? Nhắn Ban điều hành qua Zalo
