@@ -73,7 +73,10 @@ const check = (ok, msg) => { console.log((ok ? "✓ " : "✗ ") + msg); if(!ok) 
       check(slots.join(",") === "14,15", "tạo 2 suất Member 14, 15");
       check(/Hội viên cố định: 15\/15/.test(await p.textContent("#view")), "đủ 15/15 sau khi tạo suất");
       check(/Hội cần thêm 2 thành viên cố định/.test(await p.evaluate(() => recruitText("zl"))), "bài tuyển ghi cần thêm 2");
-      check((await p.$$eval("#topTabs button", b => b.map(x => x.textContent))).join("|") === "Trang chủ|Giới thiệu|Điều lệ|Quỹ", "hàng nút Trang chủ · Giới thiệu · Điều lệ · Quỹ");
+      check((await p.$$eval("#topTabs button", b => b.map(x => x.textContent))).join("|") === "Trang chủ|Giới thiệu|Điều lệ|Quỹ|📲 Cài app", "hàng nút Trang chủ · Giới thiệu · Điều lệ · Quỹ · Cài app");
+      await p.click("#btnInstall"); await p.waitForTimeout(200);
+      check(/claude\.ai nên không cài được/.test(await p.textContent("#dlg")) && /cozyline\.github\.io\/tennis-group/.test(await p.inputValue("#dlg input")), "nút Cài app: hướng dẫn + link bản web");
+      await p.evaluate(() => dlg.close());
       await p.click('#topTabs button:text-is("Quỹ")'); await p.waitForTimeout(100);
       check(await p.evaluate(() => tab) === "fund", "nút Quỹ mở trang Quỹ");
       // chọn số thứ tự rồi nhập tên

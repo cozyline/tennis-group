@@ -12,7 +12,7 @@ App tự nhận biết đang chạy ở đâu: có `window.claude` thì dùng db
 
 | Nhóm | Nội dung |
 |---|---|
-| **Thanh trên cùng** | Trang chủ · Giới thiệu · Điều lệ · Quỹ (luôn hiện dưới tên hội) |
+| **Thanh trên cùng** | Trang chủ · Giới thiệu · Điều lệ · Quỹ · 📲 Cài app (hướng dẫn cài theo từng loại máy; ẩn khi đã mở bằng app đã cài) |
 | **Giới thiệu** | 11 slide giới thiệu hội và hướng dẫn dùng app, xem được qua link công khai |
 | **Thành viên** | Bạn là ai (chọn tên), thành viên cố định / vãng lai, Ban điều hành và phân quyền, điểm trình 450–800 (cách tính nội bộ), đăng ký nghỉ (off) |
 | **Gia nhập** | Form tên, SĐT Zalo, giới tính, độ tuổi, kinh nghiệm, khảo sát 12 kỹ thuật (1–5) gợi ý trình; Ban điều hành cho ý kiến, Chủ tịch duyệt/phủ quyết; người xem công khai gửi đơn qua Zalo |

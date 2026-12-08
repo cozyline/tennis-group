@@ -62,6 +62,8 @@ Repo đã công khai. Vào **Settings → Pages**, ở mục **Source** chọn *
 - Thu hồi quyền: chủ app hoặc quản trị mở **👤 → Thu hồi**.
 
 ## Cài lên điện thoại
+Bấm nút **📲 Cài app** ở hàng trên cùng của app. App hiện hướng dẫn đúng cho máy đang dùng, kèm link để gửi cho người khác. Trên Android/máy tính, nếu trình duyệt cho phép, app cài luôn mà không cần làm tay.
+
 - **iPhone (Safari):** bấm nút Chia sẻ → **Thêm vào MH chính**.
 - **Android (Chrome):** bấm ⋮ → **Thêm vào màn hình chính** (hoặc **Cài đặt ứng dụng**).
 
