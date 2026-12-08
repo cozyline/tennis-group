@@ -1005,8 +1005,8 @@ const videoBase = () => BACKEND === "claude" ? "https://cozyline.github.io/tenni
 function videoCard(){
   const src = videoBase() + vidSel;
   return `<div class="card vcard"><div class="tabs">${VIDEOS.map(([k, l, d]) => `<button class="${vidSel === k ? "on" : ""}" onclick="vidSel='${k}';render()">▶ ${l} <small>${d}</small></button>`).join("")}</div>
-    <video id="vplayer" data-src="${src}" src="${src}.mp4" poster="${src}.jpg" controls playsinline preload="none"></video>
-    <div class="muted" style="font-size:12px;margin-top:6px;text-align:center">Không xem được? <a href="${src}.mp4" target="_blank" rel="noopener">Mở video</a> · <a href="#" onclick="copy(new URL('${src}.mp4', location.href).href);return false">Sao chép link gửi Zalo</a></div></div>`;
+    <video id="vplayer" data-src="${src}" src="${src}.mp4?v=2" poster="${src}.jpg" controls playsinline preload="none"></video>
+    <div class="muted" style="font-size:12px;margin-top:6px;text-align:center">Không xem được? <a href="${src}.mp4?v=2" target="_blank" rel="noopener">Mở video</a> · <a href="#" onclick="copy(new URL('${src}.mp4?v=2', location.href).href);return false">Sao chép link gửi Zalo</a></div></div>`;
 }
 function intro(){
   const sl = slides(); slideIx = Math.max(0, Math.min(sl.length-1, slideIx)); const x = sl[slideIx];
