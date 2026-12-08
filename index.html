@@ -846,7 +846,7 @@ function slides(){
       "Trình phong trào khoảng 500–650, ai cũng có trận vừa sức"])},
     {k:"Chi phí", t:"Rõ ràng từng đồng", h:`<div class="nums"><div><b>${money(due())}</b><small>thành viên cố định / tháng<br>(hội phí ${money(S.club.fee)} + banh ${money(ballShare())})</small></div>
       <div><b>${money(S.club.guestFee)}</b><small>vãng lai / buổi</small></div></div>
-      ${li([`Đóng trước ngày ${dueDay()} hàng tháng, chuyển khoản tài khoản hội (anh Linh – PCT tài chính), MoMo là kênh phụ`,
+      ${li([`Đóng trước ngày ${dueDay()} hàng tháng, chuyển khoản tài khoản hội (${esc(S.club.bankOwner || "đứng tên Phó chủ tịch – Tài chính")}), MoMo là kênh phụ`,
         "Đóng đủ phí tháng dù không đi đủ buổi; nghỉ từ 2 tháng, báo trước 3 tuần được miễn",
         "Phần dư + tiền vãng lai vào quỹ tournament"])}`},
     {k:"Tournament", t:"2 giải mỗi năm 🏆", h:`${li(["Lần 1 sau 2 quý (tháng 6) · Lần 2 cuối năm (tháng 12)",
@@ -1928,7 +1928,7 @@ function settings(){
     <div class="two"><div><label>Hạn đóng phí (ngày trong tháng)</label><input name="dueDay" type="number" min="1" max="28" value="${dueDay()}"></div><div></div></div>
     <h3 style="margin-top:18px">Tài khoản quỹ công khai</h3>
     <label>Ngân hàng & số tài khoản</label><input name="bank" placeholder="VD: Vietcombank 0123456789" value="${esc(S.club.bank||"")}">
-    <label>Chủ tài khoản</label><input name="bankOwner" placeholder="VD: Nguyễn Văn Linh – Phó chủ tịch tài chính" value="${esc(S.club.bankOwner||"")}">
+    <label>Chủ tài khoản</label><input name="bankOwner" placeholder="VD: Nguyễn Văn A – Phó chủ tịch tài chính" value="${esc(S.club.bankOwner||"")}">
     <label>MoMo – kênh thu phụ</label><input name="momo" placeholder="VD: Quỹ nhóm MoMo 'Tennis Group' – SĐT 09xx" value="${esc(S.club.momo||"")}">
     <label>Zalo nhận đơn tuyển thành viên (hiện trong link quảng bá)</label><input name="hotline" type="tel" placeholder="SĐT Zalo của Chủ tịch hoặc Ủy viên tổ chức" value="${esc(S.club.hotline||"")}">
     <label>Link sao kê công khai tháng gần nhất</label><input name="statement" placeholder="https://…" value="${esc(S.club.statement||"")}">
