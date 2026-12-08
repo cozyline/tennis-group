@@ -2,7 +2,7 @@
 
 App quản lý hội tennis phong trào (12–16 thành viên cố định + vãng lai). Một file `index.html` chạy được ở hai nơi. Mọi thành viên mở cùng một link, dữ liệu lưu chung và cập nhật tức thì.
 
-- **Bản web/điện thoại** (cài lên màn hình chính được, dữ liệu trên Firebase): https://cozyline.github.io/tenis-group/. Cách bật: [HUONG-DAN-FIREBASE.md](HUONG-DAN-FIREBASE.md).
+- **Bản web/điện thoại** (cài lên màn hình chính được, dữ liệu trên Firebase): https://cozyline.github.io/tennis-group/. Cách bật: [HUONG-DAN-FIREBASE.md](HUONG-DAN-FIREBASE.md).
 - **Bản claude.ai** (artifact): https://claude.ai/artifact/JLfzTMwLiYeUKD29tFydHz
 
 App tự nhận biết đang chạy ở đâu: có `window.claude` thì dùng db của artifact, không có thì đọc `firebase-config.js` và dùng Firestore. Cả hai có cùng kiểu API (`collection().onSnapshot`, `doc().set/delete`).

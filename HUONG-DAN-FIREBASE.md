@@ -1,13 +1,13 @@
 # Bật bản web/điện thoại của Tennis Group (Firebase, miễn phí)
 
 ## 0. Bật GitHub Pages cho repo này (một lần)
-Repo `tenis-group` đang ở chế độ **riêng tư**. Tài khoản GitHub miễn phí chỉ bật được Pages cho repo **công khai**. Chọn một trong hai cách:
+Repo `tennis-group` đang ở chế độ **riêng tư**. Tài khoản GitHub miễn phí chỉ bật được Pages cho repo **công khai**. Chọn một trong hai cách:
 - **Chuyển repo sang công khai** (khuyên dùng): vào **Settings → General → Danger Zone → Change visibility → Public**. Công khai chỉ là mã nguồn. Dữ liệu của hội (số điện thoại, quỹ…) nằm trên Firebase và được `firestore.rules` bảo vệ, không nằm trong repo.
 - Hoặc nâng cấp GitHub Pro để giữ repo riêng tư.
 
 Sau đó vào **Settings → Pages**. Ở mục **Source**, chọn **Deploy from a branch**, chọn nhánh **main**, thư mục **/ (root)**, rồi bấm **Save**. Khoảng 1–2 phút sau app chạy ở link phía dưới.
 
-Bản web chạy tại **https://cozyline.github.io/tenis-group/**, giống app Đá Bào: mở bằng trình duyệt trên máy tính hay điện thoại, và cài lên màn hình chính được. Ai không đăng nhập vẫn xem được trang công khai: lịch, xếp hạng, quỹ và form tham gia. Muốn ghi dữ liệu thì phải đăng nhập bằng Google hoặc email, rồi được cấp quyền.
+Bản web chạy tại **https://cozyline.github.io/tennis-group/**, giống app Đá Bào: mở bằng trình duyệt trên máy tính hay điện thoại, và cài lên màn hình chính được. Ai không đăng nhập vẫn xem được trang công khai: lịch, xếp hạng, quỹ và form tham gia. Muốn ghi dữ liệu thì phải đăng nhập bằng Google hoặc email, rồi được cấp quyền.
 
 Dữ liệu chung của hội nằm trên **Firebase** của Google, gói **Spark** miễn phí. Gói này dư sức cho hội 16–20 người. Bạn chỉ cần một tài khoản Google, làm một lần khoảng 10 phút.
 
